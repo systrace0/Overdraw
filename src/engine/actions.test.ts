@@ -3,7 +3,8 @@ import { applyAction, getAllowedActions, type Action, type ActionError } from ".
 import { createDealerCards, createPlayerStartingCards, type Card, type Rank } from "./cards";
 import { createShuffledDeck } from "./deck";
 import { createRandomStreams } from "./random";
-import { createInitialState, getVisibleDealerCards, type GameState } from "./state";
+import { getVisibleDealerCards } from "./rules";
+import { createInitialState, type GameState } from "./state";
 import { createTestCards, createTestState, eventTypes, play, sortedIds } from "./test-helpers";
 
 const DEAL: Action = { type: "deal" };
@@ -29,17 +30,21 @@ function ranks(cards: readonly Card[]) {
 }
 
 describe("createInitialState", () => {
-  it("starts a run at table 1 with $4, target 40, 5 hands, 2 swaps and shuffled decks", () => {
+  it("starts a run at table 1 with 4 Euronen, target 40, 5 hands, 2 swaps, no jokers and shuffled decks", () => {
     const state = createInitialState("seed");
     expect(state).toMatchObject({
       phase: "waitingForDeal",
       tableNumber: 1,
       cash: 4,
+      jokers: [],
+      jokerOffers: [],
+      hasRespun: false,
       hasRemovedCard: false,
       targetScore: 40,
       score: 0,
       handsLeft: 5,
       swapsLeft: 2,
+      winStreak: 0,
       hand: null,
     });
     expect(state.ownedCards).toEqual(createPlayerStartingCards());
@@ -81,9 +86,9 @@ describe("deal", () => {
 
   it("hides the hole card until the hand is finished", () => {
     const dealt = play(createTestState(["10", "9"], ["9", "8"]), DEAL).state;
-    expect(ranks(getVisibleDealerCards(handOf(dealt)))).toEqual(["9"]);
+    expect(ranks(getVisibleDealerCards(dealt))).toEqual(["9"]);
     const finished = play(dealt, STAND).state;
-    expect(ranks(getVisibleDealerCards(handOf(finished)))).toEqual(["9", "8"]);
+    expect(ranks(getVisibleDealerCards(finished))).toEqual(["9", "8"]);
   });
 
   it("does not check for a dealer natural before the player's turn", () => {
@@ -111,10 +116,14 @@ describe("natural blackjack", () => {
     expect(ranks(handOf(state).dealerCards)).toEqual(["5", "6"]);
     expect(outcomeOf(state)).toEqual({
       result: "win",
+      isLostPush: false,
       isNatural: true,
       chips: 31,
+      baseMult: 2,
+      doubleDownMult: 1,
       mult: 2,
       score: 62,
+      jokerTriggers: [],
     });
   });
 
@@ -122,10 +131,14 @@ describe("natural blackjack", () => {
     const { state } = play(createTestState(["K", "A"], ["A", "Q"]), DEAL);
     expect(outcomeOf(state)).toEqual({
       result: "push",
+      isLostPush: false,
       isNatural: true,
       chips: 21,
+      baseMult: 0.5,
+      doubleDownMult: 1,
       mult: 0.5,
       score: 10,
+      jokerTriggers: [],
     });
   });
 
@@ -147,10 +160,14 @@ describe("hit", () => {
     const { state } = play(createTestState(["10", "6", "5"], ["9", "8"]), DEAL, HIT);
     expect(outcomeOf(state)).toEqual({
       result: "win",
+      isLostPush: false,
       isNatural: false,
       chips: 31,
+      baseMult: 1,
+      doubleDownMult: 1,
       mult: 1,
       score: 31,
+      jokerTriggers: [],
     });
   });
 
@@ -160,10 +177,14 @@ describe("hit", () => {
     expect(events[1]).toEqual({ type: "bust", who: "player" });
     expect(outcomeOf(state)).toEqual({
       result: "loss",
+      isLostPush: false,
       isNatural: false,
       chips: 0,
+      baseMult: 0,
+      doubleDownMult: 1,
       mult: 0,
       score: 0,
+      jokerTriggers: [],
     });
     expect(state.phase).toBe("waitingForDeal");
   });
@@ -302,10 +323,14 @@ describe("swap", () => {
     expect(ranks(handOf(state).dealerCards)).toEqual(["9", "5", "4"]);
     expect(outcomeOf(state)).toEqual({
       result: "win",
+      isLostPush: false,
       isNatural: false,
       chips: 31,
+      baseMult: 1,
+      doubleDownMult: 1,
       mult: 1,
       score: 31,
+      jokerTriggers: [],
     });
   });
 

@@ -1,17 +1,12 @@
 import { describe, expect, it } from "vitest";
-import {
-  applyAction,
-  getActionError,
-  getAllowedActions,
-  type Action,
-  type ActionError,
-} from "./actions";
-import { createDealerCards, createPlayerStartingCards } from "./cards";
+import { applyAction, getAllowedActions, type Action } from "./actions";
+import { createDealerCards, createPlayerStartingCards, type Card } from "./cards";
 import { createShuffledDeck } from "./deck";
-import { evaluateHand } from "./hand";
 import { createRandomStreams, randomInt } from "./random";
+import { evaluateFor } from "./rules";
+import { getBuyError } from "./shop";
 import { createInitialState, type GameState } from "./state";
-import { createTestState, eventTypes, play, sortedIds } from "./test-helpers";
+import { createShopState, createTestState, eventTypes, play } from "./test-helpers";
 
 const DEAL: Action = { type: "deal" };
 const STAND: Action = { type: "stand" };
@@ -27,17 +22,13 @@ function winWith19(overrides: Partial<GameState>) {
   return play(createTestState(["10", "9"], ["10", "8"], overrides), DEAL, STAND);
 }
 
-function shopState(overrides: Partial<GameState> = {}): GameState {
-  return { ...createInitialState("shop"), phase: "shop", ...overrides };
-}
-
 describe("clearing a table", () => {
   it.each([
     { handsLeft: 5, unusedHands: 4, cash: 12 },
     { handsLeft: 3, unusedHands: 2, cash: 10 },
     { handsLeft: 1, unusedHands: 0, cash: 8 },
   ])(
-    "pays $4 plus $$unusedHands with $handsLeft hands before the last deal",
+    "pays 4 Euronen plus $unusedHands with $handsLeft hands before the last deal",
     ({ handsLeft, unusedHands, cash }) => {
       const { state, events } = winWith19({ score: 21, handsLeft });
       expect(events.at(-1)).toEqual({ type: "tableCleared", payout: { table: 4, unusedHands } });
@@ -79,88 +70,18 @@ describe("clearing a table", () => {
   });
 });
 
-describe("shop", () => {
-  it("is entered without changing anything but the phase", () => {
-    const { state: cleared } = winWith19({ score: 21 });
-    const { state, events } = play(cleared, ENTER_SHOP);
-    expect(events).toEqual([{ type: "shopEntered" }]);
-    expect(state).toEqual({ ...cleared, phase: "shop" });
-    expect(getAllowedActions(state)).toEqual(["removeCard", "leaveShop"]);
-  });
-
-  it("removes one owned card for $3", () => {
-    const { state, events } = play(shopState({ cash: 10 }), remove("player-hearts-5"));
-    expect(events).toEqual([
-      {
-        type: "cardRemoved",
-        card: { id: "player-hearts-5", rank: "5", suit: "hearts" },
-        price: 3,
-      },
-    ]);
-    expect(state).toMatchObject({ phase: "shop", cash: 7, hasRemovedCard: true });
-    expect(state.ownedCards).toEqual(
-      createPlayerStartingCards().filter(({ id }) => id !== "player-hearts-5"),
-    );
-    expect(getAllowedActions(state)).toEqual(["leaveShop"]);
-  });
-
-  it("allows a removal with exactly $3", () => {
-    expect(play(shopState({ cash: 3 }), remove("player-spades-2")).state.cash).toBe(0);
-  });
-
-  it("allows a removal that leaves exactly 15 cards", () => {
-    const start = shopState({ ownedCards: createPlayerStartingCards().slice(0, 16) });
-    expect(play(start, remove("player-spades-2")).state.ownedCards).toHaveLength(15);
-  });
-
-  it.each<{ name: string; state: GameState; reason: ActionError }>([
-    { name: "with $2", state: shopState({ cash: 2 }), reason: "notEnoughCash" },
-    {
-      name: "that would leave 14 cards",
-      state: shopState({ ownedCards: createPlayerStartingCards().slice(0, 15) }),
-      reason: "deckTooSmall",
-    },
-    {
-      name: "for the second time in one visit",
-      state: play(shopState({ cash: 10 }), remove("player-spades-3")).state,
-      reason: "removalAlreadyUsed",
-    },
-  ])("rejects a removal $name", ({ state, reason }) => {
-    const before = structuredClone(state);
-    expect(applyAction(state, remove("player-spades-2"))).toEqual({ ok: false, reason });
-    expect(getActionError(state, "removeCard")).toBe(reason);
-    expect(getAllowedActions(state)).toEqual(["leaveShop"]);
-    expect(state).toEqual(before);
-  });
-
-  it("rejects the removal of a card the player does not own", () => {
-    const rejected = { ok: false, reason: "cardNotOwned" };
-    expect(applyAction(shopState(), remove("dealer-spades-2"))).toEqual(rejected);
-    const { ownedCards } = play(shopState(), remove("player-spades-2")).state;
-    expect(applyAction(shopState({ ownedCards }), remove("player-spades-2"))).toEqual(rejected);
-  });
-
-  it("allows shop actions only in their phase", () => {
-    const wrongPhase = { ok: false, reason: "wrongPhase" };
-    const waiting = createInitialState("seed");
-    const cleared: GameState = { ...waiting, phase: "tableCleared" };
-    const shopActions = [ENTER_SHOP, remove("player-spades-2"), LEAVE_SHOP];
-    for (const action of shopActions) expect(applyAction(waiting, action)).toEqual(wrongPhase);
-    for (const action of shopActions.slice(1)) {
-      expect(applyAction(cleared, action)).toEqual(wrongPhase);
-    }
-    for (const action of [ENTER_SHOP, DEAL, STAND]) {
-      expect(applyAction(shopState(), action)).toEqual(wrongPhase);
-    }
-  });
-});
-
 describe("the next table", () => {
   it.each([
     { from: 1, to: 2, target: 75 },
     { from: 2, to: 3, target: 130 },
   ])("after table $from is table $to with target $target", ({ from, to, target }) => {
-    const start = shopState({ tableNumber: from, score: 99, handsLeft: 1, swapsLeft: 0, cash: 9 });
+    const start = createShopState({
+      tableNumber: from,
+      score: 99,
+      handsLeft: 1,
+      swapsLeft: 0,
+      cash: 9,
+    });
     const { state, events } = play(start, remove("player-spades-2"), LEAVE_SHOP);
     expect(events).toEqual([{ type: "tableStarted", tableNumber: to }]);
     expect(state).toMatchObject({
@@ -213,10 +134,20 @@ function playRandomRun(
   };
   const chooseAction = (): Action => {
     const cards = state.hand?.playerCards ?? [];
-    if (isCareful && state.phase === "playerTurn" && evaluateHand(cards).total >= 17) return STAND;
+    if (
+      isCareful &&
+      state.phase === "playerTurn" &&
+      evaluateFor(state, "player", cards).total >= 17
+    ) {
+      return STAND;
+    }
     const type = pick(getAllowedActions(state));
     if (type === "swap") return { type, cardId: pick(cards).id };
     if (type === "removeCard") return { type, cardId: pick(state.ownedCards).id };
+    if (type === "buyJoker") {
+      const offers = state.jokerOffers.filter((id) => id !== null);
+      return { type, jokerId: pick(offers.filter((id) => getBuyError(state, id) === null)) };
+    }
     return { type };
   };
   const actions: Action[] = [];
@@ -246,7 +177,7 @@ describe("state", () => {
   it("is never mutated", () => {
     // Writing to a frozen object throws in an ES module.
     for (let i = 0; i < 20; i++) playRandomRun(`frozen-${i}`, { check: deepFreeze });
-    const shop = shopState();
+    const shop = createShopState();
     deepFreeze(shop);
     expect(() => play(shop, remove("player-spades-2"), LEAVE_SHOP, DEAL)).not.toThrow();
   });
@@ -260,7 +191,7 @@ describe("state", () => {
   });
 
   it("can be saved as JSON in the shop", () => {
-    const shop = play(shopState(), remove("player-spades-K")).state;
+    const shop = play(createShopState(), remove("player-spades-K")).state;
     const restored = JSON.parse(JSON.stringify(shop)) as GameState;
     expect(restored).toEqual(shop);
     expect(play(restored, LEAVE_SHOP, DEAL)).toEqual(play(shop, LEAVE_SHOP, DEAL));
@@ -279,42 +210,63 @@ describe("state", () => {
   });
 });
 
+/** Whether these are exactly the cards with these ids, each of them once. */
+function hasExactly(cards: readonly Card[], ids: ReadonlySet<string>) {
+  const found = new Set(cards.map((card) => card.id));
+  return (
+    cards.length === ids.size && found.size === ids.size && [...found].every((id) => ids.has(id))
+  );
+}
+
 describe("random play", () => {
-  it("keeps decks complete, removed cards gone and counters valid through whole runs", () => {
-    const dealerIds = sortedIds(createDealerCards());
+  it("keeps decks, jokers, rules and counters valid through whole runs", () => {
+    const dealerIds = new Set(createDealerCards().map((card) => card.id));
     const endings = new Set<string>();
+    const actionsSeen = new Set<string>();
 
     for (let i = 0; i < 1500; i++) {
       const owned = new Set(createPlayerStartingCards().map((card) => card.id));
+      const { tableRules } = createInitialState(`run-${i}`);
+      let jokers: readonly string[] = [];
       const { state: end } = playRandomRun(`run-${i}`, {
         isCareful: i % 5 > 0,
         check: (state, action) => {
           if (action.type === "removeCard") owned.delete(action.cardId);
-          expect(sortedIds(state.ownedCards)).toEqual([...owned].sort());
-          expect(state.cash).toBeGreaterThanOrEqual(0);
-          expect(state.swapsLeft).toBeGreaterThanOrEqual(0);
-          expect(state.handsLeft).toBeGreaterThanOrEqual(0);
+          if (action.type === "buyJoker") jokers = [...jokers, action.jokerId];
+          actionsSeen.add(action.type);
+          const offers = state.jokerOffers.filter((id) => id !== null);
+          const checks: Record<string, boolean> = {
+            jokers: state.jokers.join() === jokers.join(),
+            "different jokers":
+              new Set([...jokers, ...offers]).size === jokers.length + offers.length,
+            "offer count": state.jokerOffers.length === (state.phase === "shop" ? 2 : 0),
+            "table rules": state.tableRules.join() === tableRules.join(),
+            "owned cards": hasExactly(state.ownedCards, owned),
+            cash: state.cash >= 0,
+            "swaps left": state.swapsLeft >= 0,
+            "hands left": state.handsLeft >= 0,
+          };
           // In the shop, the piles still belong to the table before.
-          if (state.phase === "shop") return;
-
-          // The cards of a finished hand are already in the discard piles.
-          const inPlay = state.phase === "playerTurn" ? state.hand : null;
-          const { playerDeck, dealerDeck } = state;
-          expect(
-            sortedIds([
-              ...playerDeck.drawPile,
-              ...playerDeck.discardPile,
-              ...(inPlay?.playerCards ?? []),
-            ]),
-          ).toEqual([...owned].sort());
-          expect(
-            sortedIds([
-              ...dealerDeck.drawPile,
-              ...dealerDeck.discardPile,
-              ...(inPlay?.dealerCards ?? []),
-            ]),
-          ).toEqual(dealerIds);
-          if (inPlay) expect(evaluateHand(inPlay.playerCards).total).toBeLessThan(21);
+          if (state.phase !== "shop") {
+            // The cards of a finished hand are already in the discard piles.
+            const inPlay = state.phase === "playerTurn" ? state.hand : null;
+            const { playerDeck, dealerDeck } = state;
+            checks["player deck"] = hasExactly(
+              [...playerDeck.drawPile, ...playerDeck.discardPile, ...(inPlay?.playerCards ?? [])],
+              owned,
+            );
+            checks["dealer deck"] = hasExactly(
+              [...dealerDeck.drawPile, ...dealerDeck.discardPile, ...(inPlay?.dealerCards ?? [])],
+              dealerIds,
+            );
+            checks["turn ends at 21"] =
+              !inPlay || evaluateFor(state, "player", inPlay.playerCards).total < 21;
+          }
+          // One `expect` per check would be too slow for this many actions.
+          const failed = Object.keys(checks).filter((name) => !checks[name]);
+          if (failed.length > 0) {
+            throw new Error(`run-${i}, after ${action.type}: wrong ${failed.join(", ")}`);
+          }
         },
       });
       expect(end.targetScore).toBe([40, 75, 130][end.tableNumber - 1]);
@@ -327,6 +279,7 @@ describe("random play", () => {
       }
       endings.add(`${end.phase} at table ${end.tableNumber}`);
     }
+    expect([...actionsSeen]).toEqual(expect.arrayContaining(["buyJoker", "respin", "removeCard"]));
     // Every possible ending was really played.
     expect([...endings].sort()).toEqual([
       "runLost at table 1",

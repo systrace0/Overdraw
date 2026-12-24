@@ -2,9 +2,9 @@ import { getAllowedActions, type ActionType } from "../engine/actions";
 import { useGameStore } from "../store/gameStore";
 
 const TURN_BUTTONS = [
-  { type: "hit", label: "Karte" },
-  { type: "stand", label: "Halten" },
-  { type: "doubleDown", label: "Verdoppeln" },
+  { type: "hit", label: "Hit" },
+  { type: "stand", label: "Stand" },
+  { type: "doubleDown", label: "Double Down" },
 ] as const;
 
 interface ControlsProps {
@@ -30,7 +30,7 @@ export function Controls({ isSwapping, onToggleSwap }: ControlsProps) {
           disabled={!allowed.includes("deal")}
           onClick={() => act({ type: "deal" })}
         >
-          Austeilen
+          Deal
         </button>
       ) : (
         <>
@@ -45,7 +45,7 @@ export function Controls({ isSwapping, onToggleSwap }: ControlsProps) {
             </button>
           ))}
           <button type="button" disabled={!allowed.includes("swap")} onClick={onToggleSwap}>
-            {isSwapping ? "Abbrechen" : `Tauschen (${game.swapsLeft})`}
+            {isSwapping ? "Abbrechen" : `Swap (${game.swapsLeft})`}
           </button>
         </>
       )}

@@ -2,6 +2,7 @@ import { useRef } from "react";
 import { TABLE_COUNT } from "../engine/state";
 import { useGameStore } from "../store/gameStore";
 import { formatCash } from "./format";
+import { JokerList } from "./JokerList";
 import { ScoringHelp } from "./ScoringHelp";
 import { Shop } from "./Shop";
 import { TableScreen } from "./TableScreen";
@@ -35,23 +36,22 @@ export function GameScreen() {
         {isInShop ? <Shop /> : <TableScreen />}
       </div>
 
-      <aside className="players">
-        <div className="player">
-          <span>Du</span>
-          {!isInShop && (
+      <JokerList />
+
+      {/* The shop shows the cash itself, next to what it sells. */}
+      {!isInShop && (
+        <aside className="players">
+          <div className="player">
+            <span>Du</span>
             <strong data-testid="score">
               {view.score} / {game.targetScore}
             </strong>
-          )}
-          <span data-testid="cash">{formatCash(game.cash)}</span>
-          {!isInShop && (
-            <>
-              <span className="player-status">Übrige Hände: {game.handsLeft}</span>
-              <span className="player-status">Übrige Tausche: {game.swapsLeft}</span>
-            </>
-          )}
-        </div>
-      </aside>
+            <span data-testid="cash">{formatCash(game.cash)}</span>
+            <span className="player-status">Übrige Hände: {game.handsLeft}</span>
+            <span className="player-status">Übrige Swaps: {game.swapsLeft}</span>
+          </div>
+        </aside>
+      )}
 
       <ScoringHelp />
       <p className="seed">Seed: {seed}</p>

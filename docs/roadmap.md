@@ -18,8 +18,8 @@ Each milestone ends with a review by the project owner before the next one start
 - [x] Seeded randomness, decks and hand evaluation
 - [x] Hand flow: hit, stand, double down, swap, dealer turn
 - [x] Scoring, tables, run progression and shop with card removal
-- [ ] The 5 jokers and the 3 table rules of the slice
-- [ ] Main shop with joker offers and one respin per visit
+- [x] The 5 jokers and the 3 table rules of the slice
+- [x] Main shop with joker offers and one respin per visit
 - [ ] Simulation script with a simple bot, to check target scores
 
 ## M3: Playable vertical slice
@@ -62,6 +62,19 @@ Not committed. Pick from here after the playtest.
 - Multiplayer draft, where players pick jokers from a shared shop
 - Betting: stake chips before a hand to raise the risk and the reward
 - English as a second language, only when the owner asks for it
+
+### One-time and playable cards
+
+Ideas from the owner after the first run with jokers. Both affect the game loop, the fun and the
+fairness, so decide them together with the balancing.
+
+- **Jokers that are used up:** some work only once and then disappear. Safety Net is the first
+  candidate: it saves one hand and is gone. Others stay for the whole run, depending on how strong
+  they are. Open: a lower price for one-time jokers, how a card shows that it is one, and whether it
+  still takes one of the 5 slots.
+- **Cards to play:** cards that the player chooses and plays at the right moment, instead of jokers
+  that always work by themselves. Open: when they can be played, such as before the deal or during a
+  hand, and how many can be held. Sabotage items could work the same way.
 
 ### Shop and economy
 

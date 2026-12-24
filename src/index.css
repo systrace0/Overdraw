@@ -21,6 +21,8 @@ body {
 }
 
 .title,
+.jokers,
+.table-rule,
 .players,
 .help,
 .seed,
@@ -31,6 +33,7 @@ body {
 .title {
   top: 1.5rem;
   left: 1.5rem;
+  width: 18rem;
 }
 
 .title h1 {
@@ -44,6 +47,82 @@ body {
   color: #b8a486;
 }
 
+/* Table rule and jokers. The middle column stays free between them and the open help. */
+
+.table-rule {
+  top: 1.5rem;
+  left: 50%;
+  box-sizing: border-box;
+  width: 30rem;
+  padding: 0.5rem 1rem;
+  border: 1px solid #ff5a4d;
+  background: rgb(0 0 0 / 65%);
+  text-align: center;
+  transform: translateX(-50%);
+}
+
+.table-rule strong {
+  font-size: 1.15rem;
+}
+
+.table-rule p {
+  margin: 0.2rem 0 0;
+}
+
+.jokers {
+  top: 7rem;
+  bottom: 12rem;
+  left: 1.5rem;
+  width: 18rem;
+  overflow-y: auto;
+}
+
+.jokers h2 {
+  margin: 0 0 0.4rem;
+  font-size: 1rem;
+  font-weight: normal;
+}
+
+.jokers ul,
+.offers {
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.joker {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: space-between;
+  margin-bottom: 0.35rem;
+  padding: 0.3rem 0.6rem;
+  border: 1px solid #5c482c;
+  background: rgb(0 0 0 / 65%);
+}
+
+.joker p {
+  width: 100%;
+  margin: 0.1rem 0 0;
+  color: #cdb997;
+  font-size: 0.8rem;
+}
+
+.joker-triggered {
+  border-color: #ffb765;
+  animation: trigger 0.9s ease-out;
+}
+
+.joker-effect {
+  color: #ffb765;
+  font-weight: bold;
+}
+
+@keyframes trigger {
+  from {
+    background: #a8641c;
+  }
+}
+
 /* Hands */
 
 .hands {
@@ -53,9 +132,12 @@ body {
   flex-direction: column;
   align-items: center;
   justify-content: space-between;
+  width: calc(100% - 46rem);
+  margin: 0 auto;
 }
 
 .hand {
+  max-width: 100%;
   min-height: 9rem;
 }
 
@@ -90,6 +172,9 @@ body {
 }
 
 .card-slot {
+  /* Many cards overlap instead of growing over the jokers. */
+  flex: 0 1 5rem;
+  min-width: 0;
   animation: deal 0.22s ease-out;
 }
 
@@ -133,6 +218,11 @@ body {
   transform: translateY(-0.5rem);
 }
 
+/* The top card of an overlapping row stays inside it. */
+.card-slot:last-child {
+  flex-shrink: 0;
+}
+
 @keyframes deal {
   from {
     opacity: 0;
@@ -145,6 +235,7 @@ body {
   flex-direction: column;
   align-items: center;
   min-height: 3.5rem;
+  text-align: center;
   text-shadow: 0 2px 6px #000;
 }
 
@@ -153,13 +244,18 @@ body {
   font-size: 1.9rem;
 }
 
-/* Shop. It leaves room for the open help on the right. */
+/* Shop. It leaves room for the jokers on the left and the open help on the right. */
 
 .shop {
   position: absolute;
-  top: 6.5rem;
+  top: 1.25rem;
   right: 23rem;
-  left: 1.5rem;
+  bottom: 5rem;
+  left: 21rem;
+  max-width: 56rem;
+  margin: 0 auto;
+  padding: 0.25rem;
+  overflow-y: auto;
 }
 
 .shop h2,
@@ -168,19 +264,104 @@ body {
   font-weight: normal;
 }
 
+.shop h3 {
+  margin-top: 1.25rem;
+}
+
 .shop p {
-  margin: 0.25rem 0 1.25rem;
+  margin: 0.25rem 0 0.75rem;
+}
+
+.shop-head {
+  /* The cash stays visible while the deck below is scrolled. */
+  position: sticky;
+  top: 0;
+  z-index: 1;
+  display: flex;
+  align-items: baseline;
+  justify-content: space-between;
+  margin-bottom: 0.5rem;
+  padding: 0.3rem 0.8rem;
+  background: rgb(0 0 0 / 92%);
+}
+
+.shop .shop-head p {
+  margin: 0;
+}
+
+.shop-head strong {
+  margin-left: 0.4rem;
+  color: #ffb765;
+  font-size: 2rem;
+}
+
+.shop .next-table {
+  padding: 0.5rem 0.8rem;
+  border: 1px solid #ff5a4d;
+  background: rgb(0 0 0 / 75%);
+}
+
+.offers {
+  display: flex;
+  gap: 1rem;
+}
+
+.offer {
+  display: flex;
+  flex: 1;
+  flex-direction: column;
+  align-items: center;
+  gap: 0.4rem;
+  min-height: 11rem;
+  padding: 1rem;
+  border: 1px solid #a8946f;
+  border-radius: 0.4rem;
+  background: rgb(0 0 0 / 65%);
+  text-align: center;
+}
+
+.offer strong {
+  font-size: 1.5rem;
+}
+
+.offer p {
+  margin: 0;
+}
+
+.offer button {
+  margin-top: auto;
+}
+
+.offer-sold {
+  justify-content: center;
+  opacity: 0.5;
+}
+
+.shop-row {
+  display: flex;
+  align-items: center;
+  gap: 0.8rem;
+  min-height: 2.6rem;
+  margin-top: 0.6rem;
 }
 
 .deck-row {
   display: flex;
-  gap: 0.4rem;
-  margin-top: 0.75rem;
+  gap: 0.35rem;
+  margin-top: 0.4rem;
 }
 
 .deck-row .card {
-  width: 4rem;
-  height: 5.6rem;
+  width: 2.7rem;
+  height: 3.8rem;
+}
+
+.deck-row .card-rank {
+  font-size: 1.3rem;
+}
+
+.deck-row .card-suit {
+  font-size: 1.2rem;
 }
 
 /* Interface */
@@ -224,6 +405,7 @@ body {
   text-align: center;
 }
 
+.shop button:not(.card),
 .controls button {
   padding: 0.65rem 1.2rem;
   border: 1px solid #8a6a3e;
@@ -234,10 +416,12 @@ body {
   cursor: pointer;
 }
 
+.shop button:not(.card):hover:enabled,
 .controls button:hover:enabled {
   background: #4a2f1b;
 }
 
+.shop button:not(.card):disabled,
 .controls button:disabled {
   opacity: 0.4;
   cursor: default;
@@ -269,7 +453,8 @@ body {
 }
 
 @media (prefers-reduced-motion: reduce) {
-  .card-slot {
+  .card-slot,
+  .joker-triggered {
     animation: none;
   }
 }

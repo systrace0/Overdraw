@@ -33,17 +33,17 @@ Use these words in code, docs and UI.
 
 ### German game text
 
-The game is in German. Code and docs use the English terms above, the game shows these:
+Normal sentences are in German. Blackjack terms and the names of jokers and table rules are in
+English, also inside a German sentence.
 
-| English | In the game |
+| Shown in English | Shown in German |
 |---|---|
-| Table, hand, table rule | Tisch, Hand, Tischregel |
-| Deal, hit, stand | Austeilen, Karte, Halten |
-| Double down, swap | Verdoppeln, Tauschen |
-| Win, push, bust | Gewonnen, Unentschieden, Überkauft |
-| Spades, hearts, diamonds, clubs | Pik, Herz, Karo, Kreuz |
+| Deal, Hit, Stand, Double Down, Swap | Table: Tisch, hand: Hand, table rule: Tischregel |
+| Push, Bust, Blackjack | Win: Gewonnen, dealer wins: Dealer gewinnt |
+| Run, Dealer, Joker, Shop, Chips, Mult | Suits: Pik, Herz, Karo, Kreuz |
+| All joker and table rule names | Descriptions, prompts and help |
 
-Run, dealer, joker, shop, chips, mult and blackjack stay as they are. Card ranks stay J, Q, K, A.
+Card ranks stay J, Q, K, A.
 
 ## Core loop
 
@@ -77,6 +77,7 @@ Run, dealer, joker, shop, chips, mult and blackjack stay as they are. Card ranks
 - After a hand, all its cards go to their owners' discard piles.
 - The table is cleared as soon as the target is reached, even with hands left. It is lost when no
   hands are left and the target is not reached.
+- Table rules and jokers can change these rules, see [Vertical slice content](#vertical-slice-content).
 - Split and insurance are not in the slice.
 
 ## Scoring
@@ -95,8 +96,8 @@ The 10 extra chips apply to wins only, so a push with 21 scores 10. Double down 
 push or a loss.
 
 Order of evaluation: base values, then joker `+chips`, then joker `+mult`, then all `x mult`
-effects (including double down). Jokers resolve left to right within each step. Joker bonuses
-apply to wins only.
+effects (including double down). Jokers resolve left to right within each step, in the order of
+purchase. Joker bonuses apply to wins only.
 
 ## Decks
 
@@ -113,13 +114,18 @@ apply to wins only.
   was not dealt. The last table pays as well, although no shop follows it.
 - The shop opens after every table except the last one.
 - The shop offers 2 jokers and 1 deck service. Up to 5 jokers can be held.
-- **Respin:** once per shop visit, the player can pay 2 Euronen to replace the joker offers.
+- The two offers are different jokers that the player does not own. Buying one empties its slot. If
+  fewer jokers are left, the shop offers fewer.
+- **Respin:** once per shop visit, the player can pay 2 Euronen to replace the joker offers. Both
+  slots are filled again, a bought one included. Offers from before the respin come back only if
+  there are not enough other jokers. If there is no other joker at all, a respin is not possible.
 - Cash is fictional. There is no real money and there are no purchases, ever.
 
 ## Vertical slice content
 
 **Run:** 3 tables with targets 40, 75 and 130. Table 1 has no rule, table 2 draws a random
-rule, table 3 is the boss.
+rule, table 3 is the boss. All rules are fixed when the run starts, and the shop shows the rule of
+the next table.
 
 **Jokers**
 
@@ -131,6 +137,13 @@ rule, table 3 is the boss.
 | Hot Streak | 5 Euronen | +1 mult for each previous consecutive win at this table |
 | High Roller | 4 Euronen | Double down gives mult x3 instead of x2 |
 
+- **Safety Net:** the turn still ends at 21 or more, and an ace counts as 11 only up to 21. 22 and 23
+  never count as a natural and do not get the 10 extra chips. A push with them scores half of the
+  full chips.
+- **Lucky Seven** counts the final hand, after any swaps.
+- **Hot Streak:** a push, a loss or a new table resets the streak.
+- **Double down with High Roller:** x3 takes the place of x2, it does not come on top.
+
 **Table rules**
 
 | Name | Type | Effect |
@@ -139,8 +152,11 @@ rule, table 3 is the boss.
 | Blind Dealer | Normal | Both dealer cards stay face down until you stand |
 | House Edge | Boss | The dealer draws to 17 and wins every push |
 
-**German names:** Sicherheitsnetz, Glückssieben, Volle Pranke, Glückssträhne and High Roller for the
-jokers; Gesichtslos, Blinder Dealer and Hausvorteil for the table rules.
+- **Plain Faces:** an ace with a face card is 16 and no natural. An ace with a 10 still is one.
+- **Blind Dealer:** both cards are revealed as soon as the player's turn ends, also after a bust. Until
+  then, their total is not shown either.
+- **House Edge:** the dealer stands on 18 or more, soft hands included. A lost push scores nothing.
+  Winning every push includes natural against natural.
 
 **Shop service:** remove one card from your deck for 3 Euronen. The deck cannot go below 15 cards.
 It can be used once per shop visit and cannot be undone.
@@ -206,6 +222,7 @@ The reference is an old saloon blackjack table, seen from behind the player's se
   is decided once the game is playable.
 - **Hands and swaps left** have to be clear at a glance. The first playtest found the plain text
   hard to follow, so show them as symbols, such as a row of small cards that gets used up.
+- **Cash in the shop** is large and close to the offers, not in the player list.
 - **Prompts:** one short line at the bottom center says what the player can do now.
 - **Main font:** a slanted, chunky pixel serif with a hard shadow, like the text of a 90s PC or
   console game. It needs a license that allows use on the web. If it is hard to read in small
@@ -232,6 +249,16 @@ flashing, and reduced motion replaces them with the small version.
 - Moving from table to table feels like progress, but only slightly.
 - Card removal was ignored. Without jokers there is no reason to shape the deck.
 - Hands left and swaps left are not clear enough.
+
+**2026-12-24, run with jokers, table rules and shop**
+
+- It is getting more fun and heads in the right direction. The look and assets should add a lot.
+- Hot Streak, High Roller and Safety Net clearly make a difference.
+- The balance of cash and shop can be felt. More can be said once there is more content.
+- It is clear why a hand scores what it does.
+- The cash in the shop was too small and too far from the offers.
+- Some jokers should be used up instead of staying for the whole run, see the backlog in
+  `docs/roadmap.md`.
 
 ## Questions for the first playtest
 

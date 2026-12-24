@@ -43,3 +43,8 @@ export function createTestState(
     ...overrides,
   };
 }
+
+/** A state in the first shop, by default without any joker on offer. */
+export function createShopState(overrides: Partial<GameState> = {}): GameState {
+  return { ...createInitialState("shop"), phase: "shop", ...overrides };
+}

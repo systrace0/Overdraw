@@ -1,22 +1,30 @@
 import type { Card } from "./cards";
+import type { JokerId } from "./content/jokers";
 import { discardCards, drawCard } from "./deck";
-import { evaluateHand } from "./hand";
-import { isPlayerNatural, resolveHand } from "./scoring";
+import { evaluateFor, getDealerStandsOn, isFirstDealerCardHidden } from "./rules";
+import { findPreventedBusts, isPlayerNatural, resolveHand } from "./scoring";
+import {
+  buyJoker,
+  enterShop,
+  getAnyBuyError,
+  getRemovalError,
+  getRespinError,
+  removeCard,
+  respin,
+} from "./shop";
 import {
   createTable,
   TABLE_COUNT,
   type GameState,
   type HandOutcome,
   type HandState,
+  type JokerTrigger,
   type Participant,
   type Phase,
 } from "./state";
 
-const DEALER_STANDS_ON = 17;
 const TABLE_PAYOUT = 4;
 const PAYOUT_PER_UNUSED_HAND = 1;
-export const REMOVAL_PRICE = 3;
-export const MIN_DECK_SIZE = 15;
 
 export type Action =
   | { readonly type: "deal" }
@@ -25,6 +33,9 @@ export type Action =
   | { readonly type: "doubleDown" }
   | { readonly type: "swap"; readonly cardId: string }
   | { readonly type: "enterShop" }
+  | { readonly type: "buyJoker"; readonly jokerId: JokerId }
+  /** Replaces the joker offers. */
+  | { readonly type: "respin" }
   | { readonly type: "removeCard"; readonly cardId: string }
   /** Starts the next table. */
   | { readonly type: "leaveShop" };
@@ -36,6 +47,10 @@ export type ActionError =
   | "noSwapsLeft"
   | "doubleDownNeedsTwoCards"
   | "cardNotInHand"
+  | "jokerNotOffered"
+  | "jokerSlotsFull"
+  | "respinAlreadyUsed"
+  | "noNewJokers"
   | "removalAlreadyUsed"
   | "deckTooSmall"
   | "notEnoughCash"
@@ -60,12 +75,21 @@ export type GameEvent =
     }
   | { readonly type: "cardSwapped"; readonly removed: Card; readonly added: Card }
   | { readonly type: "bust"; readonly who: Participant }
+  /** One for each dealer card that was face down. */
   | { readonly type: "holeCardRevealed"; readonly card: Card }
+  /** Sent once all cards that led to it are on the table, so it gives nothing away. */
+  | ({ readonly type: "jokerTriggered" } & JokerTrigger)
   | { readonly type: "handFinished"; readonly outcome: HandOutcome }
   | { readonly type: "tableCleared"; readonly payout: Payout }
   | { readonly type: "runWon" }
   | { readonly type: "runLost" }
-  | { readonly type: "shopEntered" }
+  | { readonly type: "shopEntered"; readonly offers: GameState["jokerOffers"] }
+  | { readonly type: "jokerBought"; readonly jokerId: JokerId; readonly price: number }
+  | {
+      readonly type: "shopRespun";
+      readonly offers: GameState["jokerOffers"];
+      readonly price: number;
+    }
   | { readonly type: "cardRemoved"; readonly card: Card; readonly price: number }
   | { readonly type: "tableStarted"; readonly tableNumber: number };
 
@@ -87,6 +111,8 @@ const NEEDED_PHASE: Readonly<Record<ActionType, Phase>> = {
   doubleDown: "playerTurn",
   swap: "playerTurn",
   enterShop: "tableCleared",
+  buyJoker: "shop",
+  respin: "shop",
   removeCard: "shop",
   leaveShop: "shop",
 };
@@ -95,13 +121,13 @@ const ACTION_TYPES = Object.keys(NEEDED_PHASE) as ActionType[];
 
 /**
  * The actions that are possible now. A swap accepts any card in the player's hand, and a removal
- * any card the player owns.
+ * any card the player owns. For a purchase, `getBuyError` tells which offers are possible.
  */
 export function getAllowedActions(state: GameState): ActionType[] {
   return ACTION_TYPES.filter((type) => getActionError(state, type) === null);
 }
 
-/** Why an action is not possible now, whichever card it is used on. Null if it is possible. */
+/** Why an action is not possible now, whatever it is used on. Null if it is possible. */
 export function getActionError(state: GameState, type: ActionType): ActionError | null {
   if (state.phase !== NEEDED_PHASE[type]) return "wrongPhase";
   switch (type) {
@@ -109,10 +135,12 @@ export function getActionError(state: GameState, type: ActionType): ActionError 
       return state.swapsLeft === 0 ? "noSwapsLeft" : null;
     case "doubleDown":
       return state.hand?.playerCards.length === 2 ? null : "doubleDownNeedsTwoCards";
+    case "buyJoker":
+      return getAnyBuyError(state);
+    case "respin":
+      return getRespinError(state);
     case "removeCard":
-      if (state.hasRemovedCard) return "removalAlreadyUsed";
-      if (state.ownedCards.length <= MIN_DECK_SIZE) return "deckTooSmall";
-      return state.cash < REMOVAL_PRICE ? "notEnoughCash" : null;
+      return getRemovalError(state);
     default:
       return null;
   }
@@ -127,7 +155,11 @@ export function applyAction(state: GameState, action: Action): ActionResult {
     case "deal":
       return finishAction(deal(state));
     case "enterShop":
-      return { ok: true, state: { ...state, phase: "shop" }, events: [{ type: "shopEntered" }] };
+      return enterShop(state);
+    case "buyJoker":
+      return buyJoker(state, action.jokerId);
+    case "respin":
+      return respin(state);
     case "removeCard":
       return removeCard(state, action.cardId);
     case "leaveShop":
@@ -162,21 +194,6 @@ function playTurn(
   }
 }
 
-function removeCard(state: GameState, cardId: string): ActionResult {
-  const card = state.ownedCards.find(({ id }) => id === cardId);
-  if (!card) return { ok: false, reason: "cardNotOwned" };
-  return {
-    ok: true,
-    state: {
-      ...state,
-      cash: state.cash - REMOVAL_PRICE,
-      ownedCards: state.ownedCards.filter(({ id }) => id !== cardId),
-      hasRemovedCard: true,
-    },
-    events: [{ type: "cardRemoved", card, price: REMOVAL_PRICE }],
-  };
-}
-
 function leaveShop(state: GameState): ActionResult {
   const tableNumber = state.tableNumber + 1;
   return {
@@ -203,7 +220,7 @@ function deal(state: GameState): Step {
     events: [],
   };
   step = dealCard(step, "player");
-  step = dealCard(step, "dealer");
+  step = dealCard(step, "dealer", isFirstDealerCardHidden(state));
   step = dealCard(step, "player");
   step = dealCard(step, "dealer", true);
   return continueTurn(step);
@@ -211,48 +228,59 @@ function deal(state: GameState): Step {
 
 /** Ends the player's turn at 21 or more. Otherwise the player decides again. */
 function continueTurn(step: Step): Step {
-  return evaluateHand(step.hand.playerCards).total >= 21 ? endTurn(step) : step;
+  return evaluateFor(step.state, "player", step.hand.playerCards).isComplete ? endTurn(step) : step;
 }
 
 function endTurn(step: Step): Step {
-  const isBust = evaluateHand(step.hand.playerCards).isBust;
-  let current = isBust ? addEvent(step, { type: "bust", who: "player" }) : step;
-  current = revealHoleCard(current);
+  const { isBust } = evaluateFor(step.state, "player", step.hand.playerCards);
+  let current = isBust
+    ? addEvent(step, { type: "bust", who: "player" })
+    : addTriggers(step, findPreventedBusts(step.state, step.hand));
+  current = revealDealerCards(current);
   // After a bust or a natural, more dealer cards could not change the result.
-  if (!isBust && !isPlayerNatural(current.hand)) {
+  if (!isBust && !isPlayerNatural(current.state, current.hand)) {
     current = playDealer(current);
   }
   return finishHand(current);
 }
 
-function revealHoleCard(step: Step): Step {
-  const holeCard = step.hand.dealerCards[1];
-  return holeCard ? addEvent(step, { type: "holeCardRevealed", card: holeCard }) : step;
+function revealDealerCards(step: Step): Step {
+  const hidden = step.hand.dealerCards.slice(isFirstDealerCardHidden(step.state) ? 0 : 1);
+  return hidden.reduce((s, card) => addEvent(s, { type: "holeCardRevealed", card }), step);
+}
+
+function addTriggers(step: Step, triggers: readonly JokerTrigger[]): Step {
+  return triggers.reduce((s, trigger) => addEvent(s, { type: "jokerTriggered", ...trigger }), step);
 }
 
 function playDealer(step: Step): Step {
+  const { state } = step;
+  const standsOn = getDealerStandsOn(state);
   let current = step;
-  while (evaluateHand(current.hand.dealerCards).total < DEALER_STANDS_ON) {
+  while (evaluateFor(state, "dealer", current.hand.dealerCards).total < standsOn) {
     current = dealCard(current, "dealer");
   }
-  return evaluateHand(current.hand.dealerCards).isBust
+  return evaluateFor(state, "dealer", current.hand.dealerCards).isBust
     ? addEvent(current, { type: "bust", who: "dealer" })
     : current;
 }
 
 function finishHand(step: Step): Step {
   const { state, hand } = step;
-  const outcome = resolveHand(hand);
+  const outcome = resolveHand(state, hand);
+  // A prevented bust was already reported when the player's turn ended.
+  const newTriggers = outcome.jokerTriggers.filter(({ effect }) => effect.type !== "bustPrevented");
   const score = state.score + outcome.score;
   const finished: Step = {
     state: {
       ...state,
       score,
+      winStreak: outcome.result === "win" ? state.winStreak + 1 : 0,
       playerDeck: discardCards(state.playerDeck, hand.playerCards),
       dealerDeck: discardCards(state.dealerDeck, hand.dealerCards),
     },
     hand: { ...hand, outcome },
-    events: [...step.events, { type: "handFinished", outcome }],
+    events: addEvent(addTriggers(step, newTriggers), { type: "handFinished", outcome }).events,
   };
   if (score >= state.targetScore) return clearTable(finished);
   return state.handsLeft > 0

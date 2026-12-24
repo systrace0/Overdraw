@@ -40,8 +40,9 @@ Rules for every agent working in this repository.
 Everything in the repository is in English: code, comments, docs, commits, branches and pull
 requests. The owner may chat in German; answer them in the language they use.
 
-The one exception is text that players see, including accessible names: it is in German. The terms
-are in `docs/game-design.md`.
+The one exception is text that players see, including accessible names: it is in German, but
+blackjack terms and the names of jokers and table rules are in English. The terms are in
+`docs/game-design.md`.
 
 ## Code
 
