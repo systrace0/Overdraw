@@ -1,6 +1,7 @@
 import { useRef } from "react";
 import { TABLE_COUNT } from "../engine/state";
 import { useGameStore } from "../store/gameStore";
+import { DitherSetting } from "./DitherSetting";
 import { formatCash } from "./format";
 import { JokerList } from "./JokerList";
 import { ScoringHelp } from "./ScoringHelp";
@@ -54,7 +55,10 @@ export function GameScreen() {
       )}
 
       <ScoringHelp />
-      <p className="seed">Seed: {seed}</p>
+      <footer className="footer">
+        <DitherSetting />
+        <span>Seed: {seed}</span>
+      </footer>
     </div>
   );
 }

@@ -25,7 +25,7 @@ body {
 .table-rule,
 .players,
 .help,
-.seed,
+.footer,
 .controls {
   position: absolute;
 }
@@ -149,7 +149,11 @@ body {
 }
 
 .total {
-  margin: 0.5rem 0 0;
+  width: fit-content;
+  margin: 0.4rem auto 0;
+  padding: 0.1rem 0.7rem;
+  border-radius: 0.3rem;
+  background: rgb(0 0 0 / 65%);
   text-align: center;
   font-size: 1.15rem;
   text-shadow: 0 1px 4px #000;
@@ -255,6 +259,7 @@ body {
   max-width: 56rem;
   margin: 0 auto;
   padding: 0.25rem;
+  background: rgb(0 0 0 / 65%);
   overflow-y: auto;
 }
 
@@ -398,6 +403,12 @@ body {
   transform: translateX(-50%);
 }
 
+.controls p {
+  text-shadow:
+    0 0 4px #000,
+    0 0 8px #000;
+}
+
 .controls p,
 .controls h2 {
   width: 100%;
@@ -444,12 +455,24 @@ body {
   line-height: 1.45;
 }
 
-.seed {
+.footer {
   right: 1.5rem;
   bottom: 1.5rem;
-  margin: 0;
-  color: #8d7c63;
+  display: flex;
+  align-items: baseline;
+  gap: 1rem;
+  padding: 0.2rem 0.6rem;
+  background: rgb(0 0 0 / 65%);
+  color: #b8a486;
   font-size: 0.85rem;
+}
+
+.dither-setting select {
+  border: 1px solid #5c482c;
+  border-radius: 0.2rem;
+  background: #1a110b;
+  color: inherit;
+  font: inherit;
 }
 
 @media (prefers-reduced-motion: reduce) {
