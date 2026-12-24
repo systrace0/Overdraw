@@ -66,6 +66,10 @@ function readSeedFromUrl(): string | null {
   return new URLSearchParams(window.location.search).get("seed");
 }
 
+export function hasSeedInUrl(): boolean {
+  return readSeedFromUrl() !== null;
+}
+
 function createSeed(): string {
   // Unlike randomUUID, this also works on plain HTTP in a local network.
   const [value = 0] = crypto.getRandomValues(new Uint32Array(1));

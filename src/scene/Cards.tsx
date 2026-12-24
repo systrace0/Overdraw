@@ -5,6 +5,7 @@ import type { Card } from "../engine/cards";
 import type { HandValue } from "../engine/hand";
 import { evaluateFor } from "../engine/rules";
 import { useGameStore } from "../store/gameStore";
+import { useMenuStore } from "../store/menuStore";
 import { useSwapStore } from "../store/swapStore";
 import { CardMesh } from "./CardMesh";
 import {
@@ -17,6 +18,7 @@ import {
   getOwnDeckPosition,
 } from "./cardPoses";
 import { getBackTexture } from "./cardTextures";
+import { MenuCards } from "./MenuCards";
 import { PixelLabel } from "./PixelLabel";
 import { getEye, getHandTurn } from "./seatView";
 import { polar, SEAT_ANGLES } from "./tableShape";
@@ -24,13 +26,15 @@ import { polar, SEAT_ANGLES } from "./tableShape";
 /** Both decks and all cards in play. The cards leave the table while the player is in the shop. */
 export function Cards({ seat }: { seat: number }) {
   const isInShop = useGameStore(({ game }) => game.phase === "shop");
+  const isHome = useMenuStore(({ menu }) => menu === "home");
   const angle = SEAT_ANGLES[seat] ?? 0;
   const ownDeck = useMemo(() => getOwnDeckPosition(seat), [seat]);
   return (
     <>
       <Deck position={DEALER_DECK} turn={-0.12} />
       <Deck position={ownDeck} turn={angle + 0.1} />
-      {!isInShop && (
+      {isHome && <MenuCards seat={seat} from={DEALER_DECK} />}
+      {!isHome && !isInShop && (
         <>
           <DealerHand seat={seat} />
           <OwnHand seat={seat} />

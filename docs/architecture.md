@@ -22,7 +22,7 @@ src/
   store/     Connects the engine to the client
   art/       Pixel art drawn in code: cards, jokers, lettering, dither
   scene/     3D table, cards, lighting, post-processing
-  ui/        HUD, shop, help, settings
+  ui/        HUD, shop, help, home screen and pause
 e2e/         Playwright tests
 ```
 
