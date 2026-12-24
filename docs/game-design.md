@@ -214,13 +214,19 @@ The reference is an old saloon blackjack table, seen from behind the player's se
   near the center, more toward the edges of the screen.
 - **Own cards** float at the bottom of the screen, as if the player sat at the table and held them,
   but without visible hands or arms. They move a tiny bit up and down and tilt a little, just enough
-  not to look static. With reduced motion they stay still.
+  not to look static. They follow the view when the player looks at the interface, but only up to a
+  limit. Whoever looks further away leaves them behind at the table until they turn back. With
+  reduced motion they stay still.
 - **Dealer's cards** come from a deck next to the dealer. They slide off the deck and then lie flat
   on the table, turned to the player. The player's own deck lies next to their seat.
 - **Characters:** the dealer and the players start as simple dummies that are easy to replace. The
   owner may make the final models in Blender.
 - **Card art:** pixel art with dither. Not a copy of a classic poker deck, but a mix of familiar
-  and custom cards. Ranks and suits stay readable.
+  and custom cards. Ranks and suits stay readable. Every rank has its own picture that goes with the
+  number: 2 daggers, 3 candles, a moth with 4 wings, a hand with 5 fingers, a cylinder with 6
+  chambers, a star with 7 points, a snake shaped like an 8, a cat with 9 lives, 10 coins, a jester, a
+  masked queen and a dead king. The ace shows its suit with an eye. The dealer's cards lie flat and
+  far away, so they only show a large rank and the suit.
 
 ### Interface
 
