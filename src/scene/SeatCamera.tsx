@@ -2,10 +2,8 @@ import { useFrame, useThree } from "@react-three/fiber";
 import { useEffect, useRef } from "react";
 import { MathUtils, Vector3 } from "three";
 import { prefersReducedMotion } from "./reducedMotion";
-import { polar, SEAT_ANGLES } from "./tableShape";
+import { getEye, seatView } from "./seatView";
 
-const EYE_DISTANCE = 3.95;
-const EYE_HEIGHT = 1.75;
 const TARGET = new Vector3(0, 0.42, 0);
 /** In radians. Enough to see the other seats, but not to turn around. */
 const MAX_TURN = 0.3;
@@ -40,7 +38,8 @@ export function SeatCamera({ seat }: { seat: number }) {
     now.turn = MathUtils.damp(now.turn, wanted.current.turn, 4, step);
     now.nod = MathUtils.damp(now.nod, wanted.current.nod, 4, step);
 
-    camera.position.set(...polar(SEAT_ANGLES[seat] ?? 0, EYE_DISTANCE, EYE_HEIGHT));
+    Object.assign(seatView, now);
+    camera.position.copy(getEye(seat));
     camera.lookAt(TARGET);
     camera.rotateOnWorldAxis(UP, now.turn);
     camera.rotateX(now.nod);

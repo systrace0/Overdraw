@@ -1,4 +1,5 @@
 import { Euler, Quaternion, Vector3 } from "three";
+import { getEye, getHandTurn } from "./seatView";
 import { polar, SEAT_ANGLES } from "./tableShape";
 
 /** Size of a card on the table, in world units. */
@@ -77,7 +78,11 @@ export function getHeldPose(seat: number, index: number, count: number, time: nu
   const rotation = plane
     .clone()
     .multiply(new Quaternion().setFromAxisAngle(FORWARD, -offset * 0.075 + lean));
-  return { position, rotation, scale: HELD_SCALE };
+  // The hand turns around the eyes of the player, like a real one would with the body.
+  const eye = getEye(seat);
+  const turn = getHandTurn(seat);
+  position.sub(eye).applyQuaternion(turn).add(eye);
+  return { position, rotation: rotation.premultiply(turn), scale: HELD_SCALE };
 }
 
 const UP = new Vector3(0, 1, 0);

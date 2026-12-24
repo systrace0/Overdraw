@@ -1,4 +1,6 @@
-import { useMemo } from "react";
+import { useFrame } from "@react-three/fiber";
+import { useMemo, useRef, type ReactNode } from "react";
+import type { Group } from "three";
 import type { Card } from "../engine/cards";
 import type { HandValue } from "../engine/hand";
 import { evaluateFor } from "../engine/rules";
@@ -16,6 +18,7 @@ import {
 } from "./cardPoses";
 import { getBackTexture } from "./cardTextures";
 import { PixelLabel } from "./PixelLabel";
+import { getEye, getHandTurn } from "./seatView";
 import { polar, SEAT_ANGLES } from "./tableShape";
 
 /** Both decks and all cards in play. The cards leave the table while the player is in the shop. */
@@ -101,20 +104,34 @@ function OwnHand({ seat }: { seat: number }) {
         />
       ))}
       {cards.length > 0 && (
-        <PixelLabel
-          text={total}
-          position={[x + Math.cos(angle) * right, 1.12, z - Math.sin(angle) * right]}
-          turn={angle}
-          scale={0.0036}
-          size={30}
-          color="#f7e6c2"
-          shadow="#5e1510"
-          depth={2}
-          slant={0.12}
-        />
+        <WithHand seat={seat}>
+          <PixelLabel
+            text={total}
+            position={[x + Math.cos(angle) * right, 1.12, z - Math.sin(angle) * right]}
+            turn={angle}
+            scale={0.0036}
+            size={30}
+            color="#f7e6c2"
+            shadow="#5e1510"
+            depth={2}
+            slant={0.12}
+          />
+        </WithHand>
       )}
     </>
   );
+}
+
+/** Moves its content along with the player's hand. */
+function WithHand({ seat, children }: { seat: number; children: ReactNode }) {
+  const group = useRef<Group>(null);
+  useFrame(() => {
+    const eye = getEye(seat);
+    const turn = getHandTurn(seat);
+    group.current?.quaternion.copy(turn);
+    group.current?.position.copy(eye).sub(eye.clone().applyQuaternion(turn));
+  });
+  return <group ref={group}>{children}</group>;
 }
 
 /** An ace that can still count 1 or 11 shows both totals, such as 7/17. */
