@@ -16,7 +16,9 @@ before and after a change, because 1000 runs are too few for small effects.
 
 - Always run it before and after a change, with the same number of runs. Both play the same seeds.
 - Change one number at a time. Otherwise nobody can tell what caused the difference.
-- Differences within the margin of error (±) are not results. Use more runs or say so.
+- The ± of a gain or synergy belongs to that difference, so a value within it is not a result.
+- Between two reports, a difference counts only if it is about 1.4 times as large as the ± of the row.
+  If it is smaller, use more runs or say so.
 
 ## Read the report
 
@@ -39,6 +41,7 @@ shows whether that is possible.
 - The beginner never swaps or doubles down. Real players lie between beginner and expert.
 - The expert maximizes the points of the current hand, even in the last hand, where only the target
   counts. This costs it a few wins, mostly at the last table.
+- When it looks ahead, it draws cards with replacement and does not plan a double down after a swap.
 - It does not save swaps, chase a win streak or play toward a joker over several hands. Jokers that
   need a plan look weaker than they are.
 - Both buy whatever they can afford. A player who chooses well wins more often.

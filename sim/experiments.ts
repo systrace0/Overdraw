@@ -36,7 +36,7 @@ export function createReport(results: Results): string {
 
   return [
     `# Balance report: ${base.length} runs per row`,
-    "The number after ± is the 95 % margin of error. Smaller differences can be luck.",
+    "The number after ± is the 95 % margin of error. Between two reports, a difference has to be about 1.4 times as large, or it can be luck.",
     "## Whole runs",
     table(
       ["Player", "Runs won", ...tableNumbers().map((n) => `Table ${n} cleared`)],
@@ -89,14 +89,13 @@ export function createReport(results: Results): string {
       ["Pair", "Runs won", "Synergy"],
       PAIRS.map(([a, b]) => {
         const runs = get(`${a}+${b}`);
-        const alone = compare(get(a), base).mean + compare(get(b), base).mean;
-        return { a, b, runs, synergy: compare(runs, base).mean - alone };
+        return { a, b, runs, synergy: getSynergy(runs, get(a), get(b), base) };
       })
         .sort((x, y) => share(y.runs, isWon) - share(x.runs, isWon))
         .map(({ a, b, runs, synergy }) => [
           `${JOKERS[a].name} + ${JOKERS[b].name}`,
           winRate(runs),
-          signed(synergy),
+          formatGain(synergy),
         ]),
     ),
   ].join("\n\n");
@@ -130,7 +129,7 @@ function winRate(runs: readonly RunResult[]): string {
 
 /** Of all runs, also those that never got to this table. */
 function clearRate(runs: readonly RunResult[], number: number): string {
-  return percent(share(runs, ({ tables }) => tables[number - 1]?.isCleared ?? false));
+  return rate(runs, ({ tables }) => tables[number - 1]?.isCleared ?? false);
 }
 
 function triggerRate(runs: readonly RunResult[], id: JokerId): number {
@@ -147,14 +146,29 @@ export interface Gain {
 
 /** The difference in the win rate. Both sides played the same seeds, which removes much luck. */
 export function compare(runs: readonly RunResult[], base: readonly RunResult[]): Gain {
-  const differences = runs.map((run, i) => {
-    const other = base[i];
-    if (!other) throw new Error("Both sides need the same number of runs");
-    return 100 * (Number(isWon(run)) - Number(isWon(other)));
-  });
+  return measure(runs.map((_, i) => wonShare(runs, i) - wonShare(base, i)));
+}
+
+type Runs = readonly RunResult[];
+
+/** What two jokers gain together beyond the sum of their own gains. */
+export function getSynergy(both: Runs, a: Runs, b: Runs, base: Runs): Gain {
+  return measure(
+    both.map((_, i) => wonShare(both, i) - wonShare(a, i) - wonShare(b, i) + wonShare(base, i)),
+  );
+}
+
+/** In percent, so either 0 or 100. */
+function wonShare(runs: Runs, index: number): number {
+  const run = runs[index];
+  if (!run) throw new Error("All sides need the same number of runs");
+  return isWon(run) ? 100 : 0;
+}
+
+function measure(differences: readonly number[]): Gain {
   const mean = average(differences);
   const variance = average(differences.map((value) => (value - mean) ** 2));
-  return { mean, margin: 1.96 * Math.sqrt(variance / runs.length) };
+  return { mean, margin: 1.96 * Math.sqrt(variance / differences.length) };
 }
 
 function formatGain({ mean, margin }: Gain): string {

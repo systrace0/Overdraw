@@ -22,7 +22,7 @@ else work();
 async function main() {
   const count = Number(process.argv[2] ?? DEFAULT_RUNS);
   if (!Number.isInteger(count) || count < 1) {
-    throw new Error("The number of runs must be a positive whole number");
+    throw new Error("Usage: pnpm balance [runs per row], for example: pnpm balance 4000");
   }
   const results = Object.fromEntries(
     Object.keys(EXPERIMENTS).map((name) => [name, new Array(count)]),
@@ -48,9 +48,14 @@ function runWorker(chunks, results) {
     const sendNext = () => {
       const chunk = chunks.shift();
       if (chunk) worker.postMessage(chunk);
-      else worker.terminate().then(resolve);
+      else {
+        resolve();
+        void worker.terminate();
+      }
     };
     worker.on("error", reject);
+    // After the last chunk the promise is already settled, so this only reports a worker that died.
+    worker.on("exit", (code) => reject(new Error(`A worker stopped early with code ${code}`)));
     worker.on("message", (done) => {
       done?.runs.forEach((run, i) => (results[done.name][done.start + i] = run));
       sendNext();

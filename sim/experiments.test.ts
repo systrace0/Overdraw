@@ -1,7 +1,7 @@
 import { expect, it } from "vitest";
 import { TABLE_COUNT } from "../src/engine/state";
 import { playSimply } from "./bot";
-import { compare, createReport, EXPERIMENTS } from "./experiments";
+import { compare, createReport, EXPERIMENTS, getSynergy } from "./experiments";
 import { isWon, simulateRun, type Player, type RunResult } from "./simulate";
 
 const BEGINNER: Player = { play: playSimply, plan: { buysJokers: true, removesCards: true } };
@@ -36,6 +36,14 @@ it("compares two experiments seed by seed", () => {
   expect(compare([won, won, lost, lost], [won, lost, lost, lost]).mean).toBe(25);
   // Without any difference there is nothing left to luck.
   expect(compare([won, lost], [won, lost])).toEqual({ mean: 0, margin: 0 });
+});
+
+it("synergy is what a pair gains beyond both jokers alone", () => {
+  const won = [createRun(true, true, true)];
+  const lost = [createRun(false)];
+  expect(getSynergy(won, lost, lost, lost).mean).toBe(100);
+  expect(getSynergy(won, won, lost, lost).mean).toBe(0);
+  expect(getSynergy(won, won, won, lost).mean).toBe(-100);
 });
 
 it("the report covers every experiment", () => {
