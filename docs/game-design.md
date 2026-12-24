@@ -1,0 +1,130 @@
+# Game Design
+
+Status: draft for the vertical slice. Every number here is a
+first guess, to be tuned after playtesting.
+
+## Pitch
+
+A blackjack roguelike. You move from table to table in a dim back room. Every table bends the
+rules, and you bend them back with jokers and a deck you shape yourself. Solo first, then
+competitive multiplayer with friends.
+
+## Pillars
+
+1. **Still blackjack.** Anyone who knows "get close to 21" can play the first hand.
+2. **Break the rules.** Jokers and table rules change how blackjack works, not only the numbers.
+3. **No two runs alike.** Everything random comes from a seed.
+4. **Cozy tension.** A warm light over the table, darkness around it.
+
+## Terms
+
+Use these words in code, docs and UI.
+
+| Term | Meaning |
+|---|---|
+| Run | One full playthrough: a sequence of tables |
+| Table | One stage, with a target score and a limited number of hands |
+| Hand | One round of blackjack against the dealer |
+| Table rule | The modifier active at a table |
+| Boss table | The last table of a run, with a harsher rule |
+| Joker | A passive item owned by the player |
+| Swap | Replacing one of your cards during a hand |
+
+## Core loop
+
+1. Sit down at a table. Its rule and target score are shown before the first hand.
+2. Play up to 5 hands. Winning hands add to the table score.
+3. Reach the target: earn cash and visit the shop. Run out of hands first: the run ends.
+4. Clear the boss table to win the run.
+
+## Playing a hand
+
+- The player and the dealer get two cards each. One dealer card is face down.
+- Number cards count face value, face cards 10, aces 1 or 11.
+- Player actions:
+  - **Hit**: draw a card.
+  - **Stand**: end your turn.
+  - **Double down**: only with two cards. Draw exactly one card, then stand. Mult x2 on a win.
+  - **Swap**: discard one of your cards and draw a replacement. 2 swaps per table. Not
+    available after a bust.
+- Going over 21 is a bust and ends the hand at once. Reaching 21 stands automatically.
+- The dealer draws to 16 and stands on every 17.
+- A natural blackjack is an ace plus a 10-value card in the opening two cards. It beats any
+  other 21. A swap means the hand is no longer a natural.
+- Split and insurance are not in the slice.
+
+## Scoring
+
+`hand score = chips x mult`, rounded down
+
+| Result | Chips | Base mult |
+|---|---|---|
+| Win | Hand total | 1 |
+| Win with exactly 21 | Hand total + 10 | 1 |
+| Win with a natural blackjack | Hand total + 10 | 2 |
+| Push | Hand total | 0.5 |
+| Loss or bust | 0 | 0 |
+
+Order of evaluation: base values, then joker `+chips`, then joker `+mult`, then all `x mult`
+effects (including double down). Jokers resolve left to right within each step. Joker bonuses
+apply to wins only.
+
+## Decks
+
+- The player owns a personal deck that persists for the run. It starts with **26 cards**
+  (spades and hearts), so adding or removing a single card is noticeable.
+- The dealer draws from a separate standard 52-card deck that the player cannot change.
+- Both decks are reshuffled at the start of each table. If a deck runs out during a table, its
+  discard pile is shuffled back in.
+
+## Economy
+
+- Start with $4. Clearing a table pays $4, plus $1 per unused hand.
+- The shop offers 2 jokers and 1 deck service. Up to 5 jokers can be held.
+- Cash is fictional. There is no real money and there are no purchases, ever.
+
+## Vertical slice content
+
+**Run:** 3 tables with targets 40, 75 and 130. Table 1 has no rule, table 2 draws a random
+rule, table 3 is the boss.
+
+**Jokers**
+
+| Name | Price | Effect |
+|---|---|---|
+| Safety Net | $6 | You bust above 23 instead of 21. Totals of 22 and 23 count as 21 against the dealer, but score their full chips |
+| Lucky Seven | $5 | +3 mult for each 7 in a winning hand |
+| Full Grip | $5 | +5 mult if you win with five or more cards |
+| Hot Streak | $5 | +1 mult for each previous consecutive win at this table |
+| High Roller | $4 | Double down gives mult x3 instead of x2 |
+
+**Table rules**
+
+| Name | Type | Effect |
+|---|---|---|
+| Plain Faces | Normal | Face cards count 5, for you and the dealer |
+| Blind Dealer | Normal | Both dealer cards stay face down until you stand |
+| House Edge | Boss | The dealer draws to 17 and wins every push |
+
+**Shop service:** remove one card from your deck for $3. The deck cannot go below 15 cards.
+
+## Look and feel
+
+- **Setting:** a darkened room with one warm lamp above the table. The edges fall into shadow.
+  The mood is cozy with a slight unease, never horror.
+- **Dither:** ordered dithering with a slightly reduced color palette, inspired by PS1 and PS2
+  era games such as Silent Hill. Subtle enough for long sessions.
+- **Not low-poly:** smooth geometry and proper lighting. The retro feel comes from
+  post-processing, not from crude models. No vertex wobble or texture warping.
+- **Readability wins:** dithering applies to the 3D scene only. UI text stays crisp. Card ranks
+  and suits must be readable at a glance; if an effect harms that, reduce the effect.
+- **Settings:** dither strength (including off) and reduced motion.
+- All names, art, audio and text are original. Balatro inspires the structure only.
+
+## Questions for the first playtest
+
+- Does a single hand feel good without any joker?
+- Is there a real decision in most hands, or is the right move obvious?
+- Do swaps make the game more interesting, or just easier?
+- Are 5 hands per table too few or too many?
+- Is the dither pleasant after 20 minutes?
