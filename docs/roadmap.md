@@ -20,7 +20,7 @@ Each milestone ends with a review by the project owner before the next one start
 - [x] Scoring, tables, run progression and shop with card removal
 - [x] The 5 jokers and the 3 table rules of the slice
 - [x] Main shop with joker offers and one respin per visit
-- [ ] Simulation script with a simple bot, to check target scores
+- [x] Simulation script with bots, to check targets, jokers and prices
 
 ## M3: Playable vertical slice
 

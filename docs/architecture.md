@@ -23,6 +23,7 @@ src/
   art/       Pixel art drawn in code: cards, jokers, lettering, dither
   scene/     3D table, cards, lighting, post-processing
   ui/        HUD, shop, help, home screen and pause
+sim/         Bots that play thousands of runs, for the balance report
 e2e/         Playwright tests
 ```
 

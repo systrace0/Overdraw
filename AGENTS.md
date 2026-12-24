@@ -63,6 +63,7 @@ Needs Node.js 22.13 or newer and pnpm. Run `pnpm install` first.
 | `pnpm check` | Formatting, lint, typecheck, unit tests and build, all in parallel |
 | `pnpm format` | Format all files |
 | `pnpm test` | Unit tests |
+| `pnpm balance` | Plays thousands of runs with bots and reports how fair the numbers are, in about a minute |
 | `pnpm test:e2e` | Playwright tests against a production build. Run `pnpm exec playwright install chromium` once before |
 
 ## Definition of done
@@ -83,6 +84,7 @@ Stored in `.claude/skills/`. Agents that cannot load skills should read the `SKI
 | `testing` | Writing and running tests |
 | `bugfix` | Anything that is broken |
 | `add-game-content` | New jokers, table rules and shop services |
+| `balancing` | Measuring difficulty, jokers, prices and targets |
 
 ## Subagents
 
@@ -93,7 +95,9 @@ Stored in `.claude/agents/`.
 | `implementer` | Builds one scoped feature or fix on its own branch |
 | `reviewer` | Reviews a diff, never edits |
 | `qa-tester` | Tests a change in the running game and adds missing tests |
+| `balancer` | Measures difficulty and balance and suggests numbers, never decides them |
 
 Usual flow: `implementer` -> `reviewer` and `qa-tester` -> fixes -> merge by the merge policy.
-Small changes do not need subagents. Run several implementers in parallel only when they touch
+Changes to jokers, table rules, prices or targets also go through the `balancer` before the owner
+decides. Small changes do not need subagents. Run several implementers in parallel only when they touch
 different files, each in its own git worktree.

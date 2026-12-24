@@ -35,5 +35,5 @@ New content needs the owner's approval before it is built. Add the approved entr
 
 ## Balance
 
-Run the simulation script, once it exists, before and after the change. Put the win rates in the
-pull request. Numbers guide the discussion; playtesting decides.
+Follow the `balancing` skill: run `pnpm balance` before and after the change and put the numbers that
+changed in the pull request. They guide the discussion; playtesting decides.
