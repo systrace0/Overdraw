@@ -30,7 +30,7 @@ function ranks(cards: readonly Card[]) {
 }
 
 describe("createInitialState", () => {
-  it("starts a run at table 1 with 4 Euronen, target 40, 5 hands, 2 swaps, no jokers and shuffled decks", () => {
+  it("starts a run at table 1 with 4 Euronen, target 35, 5 hands, 2 swaps, no jokers and shuffled decks", () => {
     const state = createInitialState("seed");
     expect(state).toMatchObject({
       phase: "waitingForDeal",
@@ -40,7 +40,7 @@ describe("createInitialState", () => {
       jokerOffers: [],
       hasRespun: false,
       hasRemovedCard: false,
-      targetScore: 40,
+      targetScore: 35,
       score: 0,
       handsLeft: 5,
       swapsLeft: 2,
@@ -392,8 +392,8 @@ describe("table", () => {
   });
 
   it.each([
-    { score: 21, phase: "tableCleared" },
-    { score: 20, phase: "waitingForDeal" },
+    { score: 16, phase: "tableCleared" },
+    { score: 15, phase: "waitingForDeal" },
   ])("with $score points before a 19 point win is then in phase $phase", ({ score, phase }) => {
     const start = createTestState(["10", "9"], ["10", "8"], { score });
     const { state, events } = play(start, DEAL, STAND);
@@ -404,9 +404,9 @@ describe("table", () => {
   });
 
   it("is lost after the last hand below the target", () => {
-    const start = createTestState(["10", "9"], ["10", "8"], { score: 20, handsLeft: 1 });
+    const start = createTestState(["10", "9"], ["10", "8"], { score: 15, handsLeft: 1 });
     const { state, events } = play(start, DEAL, STAND);
-    expect(state).toMatchObject({ phase: "runLost", score: 39, handsLeft: 0, cash: 4 });
+    expect(state).toMatchObject({ phase: "runLost", score: 34, handsLeft: 0, cash: 4 });
     expect(eventTypes(events).slice(-2)).toEqual(["handFinished", "runLost"]);
   });
 

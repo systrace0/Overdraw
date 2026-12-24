@@ -269,7 +269,7 @@ describe("random play", () => {
           }
         },
       });
-      expect(end.targetScore).toBe([40, 75, 130][end.tableNumber - 1]);
+      expect(end.targetScore).toBe([35, 75, 130][end.tableNumber - 1]);
       if (end.phase === "runWon") {
         expect(end.tableNumber).toBe(3);
         expect(end.score).toBeGreaterThanOrEqual(130);
