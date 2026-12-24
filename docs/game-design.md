@@ -29,6 +29,21 @@ Use these words in code, docs and UI.
 | Boss table | The last table of a run, with a harsher rule |
 | Joker | A passive item owned by the player |
 | Swap | Replacing one of your cards during a hand |
+| Euronen | The currency. Singular: Eurone |
+
+### German game text
+
+The game is in German. Code and docs use the English terms above, the game shows these:
+
+| English | In the game |
+|---|---|
+| Table, hand, table rule | Tisch, Hand, Tischregel |
+| Deal, hit, stand | Austeilen, Karte, Halten |
+| Double down, swap | Verdoppeln, Tauschen |
+| Win, push, bust | Gewonnen, Unentschieden, Überkauft |
+| Spades, hearts, diamonds, clubs | Pik, Herz, Karo, Kreuz |
+
+Run, dealer, joker, shop, chips, mult and blackjack stay as they are. Card ranks stay J, Q, K, A.
 
 ## Core loop
 
@@ -94,10 +109,11 @@ apply to wins only.
 
 ## Economy
 
-- Start with $4. Clearing a table pays $4, plus $1 per unused hand. An unused hand is one that
+- Start with 4 Euronen. Clearing a table pays 4 Euronen, plus 1 Euronen per unused hand. An unused hand is one that
   was not dealt. The last table pays as well, although no shop follows it.
 - The shop opens after every table except the last one.
 - The shop offers 2 jokers and 1 deck service. Up to 5 jokers can be held.
+- **Respin:** once per shop visit, the player can pay 2 Euronen to replace the joker offers.
 - Cash is fictional. There is no real money and there are no purchases, ever.
 
 ## Vertical slice content
@@ -109,11 +125,11 @@ rule, table 3 is the boss.
 
 | Name | Price | Effect |
 |---|---|---|
-| Safety Net | $6 | You bust above 23 instead of 21. Totals of 22 and 23 count as 21 against the dealer, but score their full chips |
-| Lucky Seven | $5 | +3 mult for each 7 in a winning hand |
-| Full Grip | $5 | +5 mult if you win with five or more cards |
-| Hot Streak | $5 | +1 mult for each previous consecutive win at this table |
-| High Roller | $4 | Double down gives mult x3 instead of x2 |
+| Safety Net | 6 Euronen | You bust above 23 instead of 21. Totals of 22 and 23 count as 21 against the dealer, but score their full chips |
+| Lucky Seven | 5 Euronen | +3 mult for each 7 in a winning hand |
+| Full Grip | 5 Euronen | +5 mult if you win with five or more cards |
+| Hot Streak | 5 Euronen | +1 mult for each previous consecutive win at this table |
+| High Roller | 4 Euronen | Double down gives mult x3 instead of x2 |
 
 **Table rules**
 
@@ -123,7 +139,10 @@ rule, table 3 is the boss.
 | Blind Dealer | Normal | Both dealer cards stay face down until you stand |
 | House Edge | Boss | The dealer draws to 17 and wins every push |
 
-**Shop service:** remove one card from your deck for $3. The deck cannot go below 15 cards.
+**German names:** Sicherheitsnetz, Glückssieben, Volle Pranke, Glückssträhne and High Roller for the
+jokers; Gesichtslos, Blinder Dealer and Hausvorteil for the table rules.
+
+**Shop service:** remove one card from your deck for 3 Euronen. The deck cannot go below 15 cards.
 It can be used once per shop visit and cannot be undone.
 
 ## Look and feel
@@ -150,11 +169,24 @@ The reference is an old saloon blackjack table, seen from behind the player's se
 - A dealer who stays partly in shadow, so that hands and cards draw the attention
 - Solo play uses one seat. The other three stay empty until multiplayer.
 
+### Camera, characters and cards
+
+- **Camera:** seen from the player's seat and pointed at the cards. The player can look a little to
+  the sides, toward the other seats, but cannot turn around.
+- **Cards** float in the air in front of their owner. Characters never have to hold them, so no
+  hand animation is needed.
+- **Characters:** the dealer and the players start as simple dummies that are easy to replace. The
+  owner may make the final models in Blender.
+- **Card art:** pixel art with dither. Not a copy of a classic poker deck, but a mix of familiar
+  and custom cards. Ranks and suits stay readable.
+
 ### Interface
 
 - **Player list, bottom left:** one row per player with the name, the main value and a short
   status such as "Thinking...". No portraits. Solo shows a single row. Which value matters most
   is decided once the game is playable.
+- **Hands and swaps left** have to be clear at a glance. The first playtest found the plain text
+  hard to follow, so show them as symbols, such as a row of small cards that gets used up.
 - **Prompts:** one short line at the bottom center says what the player can do now.
 - **Main font:** a slanted, chunky pixel serif with a hard shadow, like the text of a 90s PC or
   console game. It needs a license that allows use on the web. If it is hard to read in small
@@ -171,6 +203,16 @@ Important moments appear as red text in the main font, in the center of the scre
 
 Full-screen announcements stay rare, last about a second and can be skipped. There is no fast
 flashing, and reduced motion replaces them with the small version.
+
+## Playtest notes
+
+**2026-12-24, single table and run without jokers**
+
+- The basics work, but it feels like normal blackjack.
+- Several busts in a row were not frustrating.
+- Moving from table to table feels like progress, but only slightly.
+- Card removal was ignored. Without jokers there is no reason to shape the deck.
+- Hands left and swaps left are not clear enough.
 
 ## Questions for the first playtest
 
