@@ -1,4 +1,4 @@
-import type { GameEvent } from "../engine/actions";
+import type { Action, GameEvent } from "../engine/actions";
 import type { Card } from "../engine/cards";
 import type { HandOutcome } from "../engine/state";
 
@@ -6,6 +6,8 @@ import type { HandOutcome } from "../engine/state";
 export interface TableView {
   readonly playerCards: readonly Card[];
   readonly dealerCards: readonly { readonly card: Card; readonly faceDown: boolean }[];
+  /** Whether the player went over the limit in this hand. */
+  readonly isBust: boolean;
   readonly outcome: HandOutcome | null;
   readonly score: number;
 }
@@ -13,9 +15,15 @@ export interface TableView {
 export const EMPTY_TABLE: TableView = {
   playerCards: [],
   dealerCards: [],
+  isBust: false,
   outcome: null,
   score: 0,
 };
+
+/** The view an action starts from, before its first event. A deal clears the last hand. */
+export function prepareView(view: TableView, action: Action): TableView {
+  return action.type === "deal" ? { ...EMPTY_TABLE, score: view.score } : view;
+}
 
 export function applyEvent(view: TableView, event: GameEvent): TableView {
   switch (event.type) {
@@ -37,8 +45,9 @@ export function applyEvent(view: TableView, event: GameEvent): TableView {
       return { ...view, dealerCards: view.dealerCards.map((c) => ({ ...c, faceDown: false })) };
     case "handFinished":
       return { ...view, outcome: event.outcome, score: view.score + event.outcome.score };
-    case "deckReshuffled":
     case "bust":
+      return event.who === "player" ? { ...view, isBust: true } : view;
+    case "deckReshuffled":
     case "tableCleared":
     case "runWon":
     case "runLost":
