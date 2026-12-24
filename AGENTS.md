@@ -12,13 +12,28 @@ Rules for every agent working in this repository.
 
 ## Working agreement
 
-- The project owner decides on scope, design changes and merges. Never merge a pull request or
-  push to `main` without their explicit approval.
+- The project owner decides on scope and design changes. The merge policy below says who may
+  merge. Never push directly to `main`.
 - Work on the current milestone only. Put new ideas in the backlog instead of building them.
 - Ask when a requirement is unclear and the answer would change the result. Otherwise choose the
   simplest option and mention it in the pull request.
 - If code and design doc disagree, say so. Do not silently change either one.
 - Report honestly: name failing tests, skipped steps and anything you could not verify.
+
+## Merge policy
+
+| Change | Who decides |
+|---|---|
+| Game logic that follows the design doc, tests, bug fixes, refactoring | Main agent |
+| Look and feel, new rules or content, design doc, dependencies, CI, agent rules and skills | Owner |
+| End of a milestone | Owner, after playing the current build |
+
+- The main agent may merge only when CI is green on the latest commit and the `reviewer` agent
+  has reviewed that commit without open "must fix" findings.
+- A pull request that touches both groups, or does not clearly fit one, goes to the owner.
+- Subagents never merge.
+- Tell the owner what was merged, with a link.
+- The first three pull requests of M2 go to the owner, so that they can see how the agents work.
 
 ## Language
 
@@ -75,6 +90,6 @@ Stored in `.claude/agents/`.
 | `reviewer` | Reviews a diff, never edits |
 | `qa-tester` | Tests a change in the running game and adds missing tests |
 
-Usual flow: `implementer` -> `reviewer` and `qa-tester` -> fixes -> owner approves the merge.
+Usual flow: `implementer` -> `reviewer` and `qa-tester` -> fixes -> merge by the merge policy.
 Small changes do not need subagents. Run several implementers in parallel only when they touch
 different files, each in its own git worktree.

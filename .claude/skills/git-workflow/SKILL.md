@@ -5,7 +5,7 @@ description: Branch, commit, pull request and merge conflict rules for this repo
 
 # Git workflow
 
-`main` is always working. Every change reaches it through a pull request that the owner approves.
+`main` is always working. Every change reaches it through a pull request.
 The only exception is the initial commit that creates the repository.
 
 ## Branches
@@ -42,7 +42,8 @@ output and unrelated changes.
 3. Open the pull request with `gh pr create`. Title in commit format, body from
    `.github/pull_request_template.md`.
 4. Fix failing CI before asking for review.
-5. Wait for the owner's approval, then squash merge and delete the branch.
+5. Follow the merge policy in `AGENTS.md`. Once the merge is allowed, squash merge and delete the
+   branch.
 
 Aim for fewer than 400 changed lines, not counting generated files. Split larger work.
 
@@ -56,7 +57,7 @@ Aim for fewer than 400 changed lines, not counting generated files. Split larger
 
 ## Never
 
-- Push to `main` or merge without the owner's approval
+- Push to `main`, or merge against the merge policy in `AGENTS.md`
 - Force-push a shared branch, or rewrite pushed history
 - Bypass hooks with `--no-verify`
 - Discard changes you did not make
