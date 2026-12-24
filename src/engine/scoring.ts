@@ -26,15 +26,13 @@ export function resolveHand(state: GameState, hand: HandState): HandOutcome {
   const compared = compareHands(state, hand);
   const isLostPush = compared === "push" && Boolean(getTableRule(state)?.dealerWinsPushes);
   const result = isLostPush ? "loss" : compared;
-  const { chips, mult, jokerTriggers } = scoreResult(state, hand, result);
+  const scored = scoreResult(state, hand, result);
   return {
     result,
     isLostPush,
     isNatural: isPlayerNatural(state, hand),
-    chips,
-    mult,
-    score: Math.floor(chips * mult),
-    jokerTriggers,
+    ...scored,
+    score: Math.floor(scored.chips * scored.mult),
   };
 }
 
@@ -56,21 +54,34 @@ function scoreResult(
   state: GameState,
   hand: HandState,
   result: HandResult,
-): Pick<HandOutcome, "chips" | "mult" | "jokerTriggers"> {
-  if (result === "loss") return { chips: 0, mult: 0, jokerTriggers: [] };
+): Pick<HandOutcome, "chips" | "baseMult" | "doubleDownMult" | "mult" | "jokerTriggers"> {
+  if (result === "loss") {
+    return { chips: 0, baseMult: 0, doubleDownMult: 1, mult: 0, jokerTriggers: [] };
+  }
 
   const { total } = evaluateFor(state, "player", hand.playerCards);
   const preventedBusts = findPreventedBusts(state, hand);
-  if (result === "push") return { chips: total, mult: PUSH_MULT, jokerTriggers: preventedBusts };
+  if (result === "push") {
+    return {
+      chips: total,
+      baseMult: PUSH_MULT,
+      doubleDownMult: 1,
+      mult: PUSH_MULT,
+      jokerTriggers: preventedBusts,
+    };
+  }
 
   // All added mult comes before anything that multiplies.
   const added = findAddedMult(state, hand);
   const doubleDown = hand.isDoubled ? findDoubleDownMult(state.jokers) : null;
   const baseMult = isPlayerNatural(state, hand) ? NATURAL_MULT : 1;
+  const doubleDownMult = doubleDown?.mult ?? 1;
   const addedMult = added.reduce((sum, { amount }) => sum + amount, 0);
   return {
     chips: total === BEST_TOTAL ? total + EXACT_21_BONUS_CHIPS : total,
-    mult: (baseMult + addedMult) * (doubleDown?.mult ?? 1),
+    baseMult,
+    doubleDownMult,
+    mult: (baseMult + addedMult) * doubleDownMult,
     jokerTriggers: [
       ...preventedBusts,
       ...added.map(({ jokerId, amount }): JokerTrigger => ({

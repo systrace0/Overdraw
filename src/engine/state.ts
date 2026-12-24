@@ -45,6 +45,11 @@ export interface HandOutcome {
   /** Whether the player had a natural blackjack. Never true after a swap. */
   readonly isNatural: boolean;
   readonly chips: number;
+  /** Mult before jokers and double down. 0 for a loss. */
+  readonly baseMult: number;
+  /** What a won double down multiplies the mult by, jokers included. Otherwise 1. */
+  readonly doubleDownMult: number;
+  /** `(baseMult + mult added by jokers) x doubleDownMult` */
   readonly mult: number;
   /** `chips x mult`, rounded down. */
   readonly score: number;

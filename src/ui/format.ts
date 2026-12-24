@@ -41,16 +41,19 @@ export function formatEffect(effect: JokerEffect): string {
   }
 }
 
-/** How a score came together, for example "19 Chips × 4 (Glückssieben +3) = +76". */
-export function formatScore({ chips, mult, score, jokerTriggers }: HandOutcome): string {
+/** How a score came together, for example "20 Chips × 8 (Glückssieben +3, Verdoppelt ×2) = +160". */
+export function formatScore(outcome: HandOutcome): string {
+  const { chips, baseMult, doubleDownMult, mult, score, jokerTriggers } = outcome;
   const chipJokers: string[] = [];
-  const multJokers: string[] = [];
+  const multParts = baseMult > 1 ? [`Blackjack ${baseMult}`] : [];
   for (const { jokerId, effect } of jokerTriggers) {
     const { name } = JOKERS[jokerId];
     if (effect.type === "bustPrevented") chipJokers.push(name);
-    if (effect.type === "multAdded") multJokers.push(`${name} +${effect.amount}`);
-    if (effect.type === "doubleDownMult") multJokers.push(`${name} ×${effect.mult}`);
+    if (effect.type === "multAdded") multParts.push(`${name} +${effect.amount}`);
+    if (effect.type === "doubleDownMult") multParts.push(`${name} ×${effect.mult}`);
   }
-  const list = (jokers: string[]) => (jokers.length > 0 ? ` (${jokers.join(", ")})` : "");
-  return `${chips} Chips${list(chipJokers)} × ${formatNumber(mult)}${list(multJokers)} = +${score}`;
+  const isNamed = jokerTriggers.some(({ effect }) => effect.type === "doubleDownMult");
+  if (doubleDownMult > 1 && !isNamed) multParts.push(`Verdoppelt ×${doubleDownMult}`);
+  const list = (parts: string[]) => (parts.length > 0 ? ` (${parts.join(", ")})` : "");
+  return `${chips} Chips${list(chipJokers)} × ${formatNumber(mult)}${list(multParts)} = +${score}`;
 }

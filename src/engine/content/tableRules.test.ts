@@ -158,6 +158,8 @@ describe("House Edge", () => {
       isLostPush: true,
       isNatural: false,
       chips: 0,
+      baseMult: 0,
+      doubleDownMult: 1,
       mult: 0,
       score: 0,
       jokerTriggers: [],

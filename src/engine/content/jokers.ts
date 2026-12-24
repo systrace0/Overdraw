@@ -28,7 +28,7 @@ export const JOKERS: Readonly<Record<JokerId, JokerDefinition>> = {
   safetyNet: {
     name: "Sicherheitsnetz",
     description:
-      "Du überkaufst dich erst über 23. 22 und 23 zählen als 21, bringen aber die vollen Chips.",
+      "Du überkaufst dich erst ab 24. Gegen den Dealer zählen 22 und 23 als 21, aber ohne die +10 Chips.",
     price: 6,
     bustLimit: 23,
   },

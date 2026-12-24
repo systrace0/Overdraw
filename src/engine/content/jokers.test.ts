@@ -232,7 +232,7 @@ describe("Hot Streak", () => {
 describe("High Roller", () => {
   it("triples a won double down", () => {
     const hand = playHand(["highRoller"], ["5", "6", "9"], ["10", "8"], [DOUBLE]);
-    expect(hand.outcome).toMatchObject({ chips: 20, mult: 3, score: 60 });
+    expect(hand.outcome).toMatchObject({ chips: 20, doubleDownMult: 3, mult: 3, score: 60 });
     expectTriggers(hand, [TRIPLED]);
   });
 
@@ -264,7 +264,7 @@ describe("several jokers", () => {
 
   it("add mult before a normal double down as well", () => {
     const hand = playHand(["luckySeven"], ["7", "4", "9"], ["10", "8"], [DOUBLE]);
-    expect(hand.outcome).toMatchObject({ chips: 20, mult: 8, score: 160 });
+    expect(hand.outcome).toMatchObject({ chips: 20, doubleDownMult: 2, mult: 8, score: 160 });
   });
 
   it("count in the order of purchase", () => {

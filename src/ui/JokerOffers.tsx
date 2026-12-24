@@ -17,7 +17,7 @@ export function JokerOffers() {
       ? formatMissingCash(game.cash, RESPIN_PRICE)
       : respinError
         ? RESPIN_ERRORS[respinError]
-        : "Tauscht beide Angebote aus. Einmal pro Besuch.";
+        : "Füllt beide Plätze neu, möglichst mit anderen Jokern. Einmal pro Besuch.";
 
   return (
     <>

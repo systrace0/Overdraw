@@ -67,7 +67,11 @@ async function expectJokers(page: Page, { jokers, hand, phase }: GameState) {
     if (!trigger) continue;
     const effect = items.nth(i).getByText(formatEffect(trigger.effect), { exact: true });
     await expect(effect).toBeVisible();
+    await expect(items.nth(i)).toHaveClass(/joker-triggered/);
   }
+  // The effects of the last hand must not stay in the shop.
+  if (phase === "shop")
+    await expect(page.locator(".joker-effect, .joker-triggered")).toHaveCount(0);
   if (outcome?.score) await expectText(page, formatScore(outcome));
 }
 
@@ -284,6 +288,28 @@ test("loses a run at the second table with Blind Dealer", async ({ page }) => {
   ).toBeVisible();
   await expect(page.getByText("Auszahlung")).toHaveCount(0);
   await expectNewRun(page);
+});
+
+test("buys the second offer first, then the first one", async ({ page }) => {
+  // The opening natural clears the table, which leaves enough cash for both jokers.
+  const seed = "shop-2";
+  await page.goto(`/?seed=${seed}`);
+  await page.getByRole("button", { name: "Austeilen" }).click();
+  await page.getByRole("button", { name: "Zum Shop" }).click();
+  let state = play(seed, { type: "deal" }, { type: "enterShop" });
+  expect(state.jokerOffers).toEqual(["luckySeven", "safetyNet"]);
+  await expectOffers(page, state);
+
+  for (const jokerId of ["safetyNet", "luckySeven"] as const) {
+    await page.getByRole("button", { name: `${JOKERS[jokerId].name} für` }).click();
+    state = advance(state, { type: "buyJoker", jokerId });
+    await expectCash(page, state);
+    await expectOffers(page, state);
+    await expectJokers(page, state);
+  }
+
+  await expect(page.getByRole("button", { name: "Neue Joker für 2 Euronen" })).toBeDisabled();
+  await expect(page.getByText("Dir fehlt 1 Eurone.")).toBeVisible();
 });
 
 test("swaps the chosen card", async ({ page }) => {
