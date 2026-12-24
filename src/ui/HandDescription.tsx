@@ -1,8 +1,8 @@
 import type { Card } from "../engine/cards";
 import type { HandValue } from "../engine/hand";
-import { CardView } from "./CardView";
+import { formatCard } from "./format";
 
-interface HandViewProps {
+interface HandDescriptionProps {
   name: string;
   /** The accessible name of the whole hand. */
   label: string;
@@ -10,24 +10,22 @@ interface HandViewProps {
   cards: readonly (Card | null)[];
   /** What the visible cards count, from the engine. */
   value: HandValue;
-  /** Makes every card clickable. */
-  onPick?: ((cardId: string) => void) | undefined;
 }
 
-export function HandView({ name, label, cards, value, onPick }: HandViewProps) {
+/** Describes the cards of the 3D scene for screen readers and tests. It cannot be seen. */
+export function HandDescription({ name, label, cards, value }: HandDescriptionProps) {
   const hasVisible = cards.some((card) => card !== null);
   const hasHidden = cards.includes(null);
   return (
-    <div className="hand" role="group" aria-label={label}>
-      <div className="cards">
-        {cards.map((card, i) => (
-          // The slot carries the deal animation, so that it does not restart in swap mode.
-          <div key={card?.id ?? `hidden-${i}`} className="card-slot">
-            <CardView card={card} onPick={onPick} />
-          </div>
-        ))}
-      </div>
-      <p className="total">
+    <div className="sr-only" role="group" aria-label={label}>
+      {cards.map((card, i) => (
+        <span
+          key={card?.id ?? `hidden-${i}`}
+          role="img"
+          aria-label={card ? formatCard(card) : "Verdeckte Karte"}
+        />
+      ))}
+      <p>
         {name}
         {hasVisible && `: ${value.total}`}
         {value.isSoft && !value.isComplete && " (Ass als 11)"}

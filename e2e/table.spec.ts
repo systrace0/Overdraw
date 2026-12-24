@@ -269,7 +269,7 @@ test("wins a whole run with jokers, Plain Faces and House Edge", async ({ page }
   await expectPayout(page, state);
   await expect(page.getByRole("button", { name: "Zum Shop" })).toHaveCount(0);
   await expectNewRun(page);
-  await expect(page.getByText("Deine Joker")).toHaveCount(0);
+  await expect(page.getByRole("complementary", { name: "Deine Joker" })).toHaveCount(0);
 });
 
 test("loses a run at the second table with Blind Dealer", async ({ page }) => {
@@ -312,28 +312,40 @@ test("buys the second offer first, then the first one", async ({ page }) => {
   await expect(page.getByText("Dir fehlt 1 Eurone.")).toBeVisible();
 
   // In a low window the shop scrolls, but the cash has to stay in view.
-  await page.setViewportSize({ width: 1366, height: 600 });
+  await page.setViewportSize({ width: 1366, height: 240 });
   await page.getByRole("region", { name: "Shop" }).evaluate((shop) => {
     shop.scrollTop = shop.scrollHeight;
     if (shop.scrollTop === 0) throw new Error("The shop does not scroll at this size");
   });
-  await expect(page.getByTestId("cash")).toBeInViewport({ ratio: 1 });
+  await expect(page.locator(".shop .cash")).toBeInViewport({ ratio: 1 });
 });
 
-test("swaps the chosen card", async ({ page }) => {
-  const seed = "swap-1";
-  let state = advance(createInitialState(seed), { type: "deal" });
-  const card = state.hand?.playerCards[0];
-  if (state.phase !== "playerTurn" || !card) throw new Error("Pick a seed without an opening 21");
-  state = advance(state, { type: "swap", cardId: card.id });
+/** The left one of two cards in the player's hand, as a share of the window. */
+const FIRST_HELD_CARD = { x: 0.455, y: 0.87 };
 
-  await page.goto(`/?seed=${seed}`);
-  await page.getByRole("button", { name: "Deal" }).click();
-  await page.getByRole("button", { name: "Swap (2)" }).click();
-  await page.getByRole("button", { name: `${formatCard(card)} tauschen` }).click();
+for (const place of ["with a button", "in the hand"]) {
+  test(`swaps the card chosen ${place}`, async ({ page }) => {
+    const seed = "swap-1";
+    let state = advance(createInitialState(seed), { type: "deal" });
+    const card = state.hand?.playerCards[0];
+    if (state.phase !== "playerTurn" || !card) throw new Error("Pick a seed without an opening 21");
+    state = advance(state, { type: "swap", cardId: card.id });
 
-  await expectTable(page, state);
-});
+    await page.goto(`/?seed=${seed}`);
+    await page.getByRole("button", { name: "Deal" }).click();
+    await page.getByRole("button", { name: "Swap (2)" }).click();
+    const button = page.getByRole("button", { name: `${formatCard(card)} tauschen` });
+    if (place === "in the hand") {
+      await expect(button).toBeVisible();
+      const { width, height } = page.viewportSize() ?? { width: 0, height: 0 };
+      await page.mouse.click(width * FIRST_HELD_CARD.x, height * FIRST_HELD_CARD.y);
+    } else {
+      await button.click();
+    }
+
+    await expectTable(page, state);
+  });
+}
 
 test("a double click on Deal does not press the button that follows", async ({ page }) => {
   const state = advance(createInitialState("swap-1"), { type: "deal" });
@@ -400,9 +412,9 @@ test("keyboard focus moves through the shop to the next table", async ({ page })
 test("focus outside the game is left alone", async ({ page }) => {
   await page.goto("/?seed=swap-1");
   await page.getByRole("button", { name: "Deal" }).click();
-  await page.getByText("So wird gespielt").focus();
+  await page.locator("summary").focus();
   await expect(page.getByRole("button", { name: "Hit", exact: true })).toBeEnabled();
-  await expect(page.getByText("So wird gespielt")).toBeFocused();
+  await expect(page.locator("summary")).toBeFocused();
 });
 
 // The clock is paused, so each step shows one moment of the playback.
@@ -492,7 +504,7 @@ test.describe("with animations", () => {
     const effect = joker.getByText("+3 Mult", { exact: true });
     const press = async (name: string) => {
       await page.getByRole("button", { name }).click();
-      await page.clock.runFor(10 * EVENT_PAUSE_MS);
+      await page.clock.runFor(7 * EVENT_PAUSE_MS);
     };
 
     await openPaused(page, seed);

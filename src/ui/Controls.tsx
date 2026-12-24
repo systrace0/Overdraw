@@ -1,5 +1,11 @@
+import { drawSmallCard } from "../art/cardArt";
 import { getAllowedActions, type ActionType } from "../engine/actions";
 import { useGameStore } from "../store/gameStore";
+import { useSwapStore } from "../store/swapStore";
+import { formatCard } from "./format";
+import { PixelImage } from "./PixelImage";
+import { PixelText, PixelWords } from "./PixelText";
+import { Plate } from "./Plate";
 
 const TURN_BUTTONS = [
   { type: "hit", label: "Hit" },
@@ -7,48 +13,65 @@ const TURN_BUTTONS = [
   { type: "doubleDown", label: "Double Down" },
 ] as const;
 
-interface ControlsProps {
-  isSwapping: boolean;
-  onToggleSwap(): void;
-}
-
-export function Controls({ isSwapping, onToggleSwap }: ControlsProps) {
+export function Controls() {
   const { game, isPlaying, act } = useGameStore();
+  const { isChoosing, toggle } = useSwapStore();
   const allowed: readonly ActionType[] = isPlaying ? [] : getAllowedActions(game);
   const isBetweenHands = game.phase === "waitingForDeal";
 
+  if (isChoosing) return <SwapChoice />;
   let prompt = isBetweenHands ? "Bereit für die nächste Hand?" : "Du bist dran";
   if (isPlaying) prompt = "…";
-  if (isSwapping) prompt = "Welche Karte willst du tauschen?";
 
   return (
     <div className="controls">
-      <p>{prompt}</p>
+      <PixelText look="dim">{prompt}</PixelText>
       {isBetweenHands ? (
-        <button
-          type="button"
-          disabled={!allowed.includes("deal")}
-          onClick={() => act({ type: "deal" })}
-        >
-          Deal
-        </button>
+        <Plate disabled={!allowed.includes("deal")} onClick={() => act({ type: "deal" })}>
+          <PixelText look="action">Deal</PixelText>
+        </Plate>
       ) : (
-        <>
+        <div className="actions">
           {TURN_BUTTONS.map(({ type, label }) => (
-            <button
-              key={type}
-              type="button"
-              disabled={isSwapping || !allowed.includes(type)}
-              onClick={() => act({ type })}
-            >
-              {label}
-            </button>
+            <Plate key={type} disabled={!allowed.includes(type)} onClick={() => act({ type })}>
+              <PixelText look="action">{label}</PixelText>
+            </Plate>
           ))}
-          <button type="button" disabled={!allowed.includes("swap")} onClick={onToggleSwap}>
-            {isSwapping ? "Abbrechen" : `Swap (${game.swapsLeft})`}
-          </button>
-        </>
+          <Plate
+            label={`Swap (${game.swapsLeft})`}
+            disabled={!allowed.includes("swap")}
+            onClick={toggle}
+          >
+            <PixelWords text="Swap" look="action" />
+          </Plate>
+        </div>
       )}
+    </div>
+  );
+}
+
+/** A card can be chosen here or directly in the player's hand. */
+function SwapChoice() {
+  const { view } = useGameStore();
+  const { toggle, mark, swap } = useSwapStore();
+  return (
+    <div className="controls">
+      <PixelText look="label">Welche Karte willst du tauschen?</PixelText>
+      <div className="swap-cards">
+        {view.playerCards.map((card) => (
+          <Plate
+            key={card.id}
+            label={`${formatCard(card)} tauschen`}
+            onClick={() => swap(card.id)}
+            onMark={(isMarked) => mark(isMarked ? card.id : null)}
+          >
+            <PixelImage id={`small ${card.rank} ${card.suit}`} draw={() => drawSmallCard(card)} />
+          </Plate>
+        ))}
+      </div>
+      <Plate onClick={toggle}>
+        <PixelText look="label">Abbrechen</PixelText>
+      </Plate>
     </div>
   );
 }

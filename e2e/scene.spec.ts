@@ -27,12 +27,13 @@ test("changes the dither at once and remembers it", async ({ page }) => {
     if (message.type() === "error") errors.push(message.text());
   });
   await openGame(page);
-  const setting = page.getByRole("combobox", { name: "Dither" });
-  await expect(setting).toHaveValue("strong");
+  await page.locator("summary").click();
+  const setting = page.getByRole("group", { name: "Dither" });
+  await expect(setting.getByRole("radio", { name: "Stark" })).toBeChecked();
 
   const pictures = new Set([await takeStillPicture(page)]);
   for (const label of ["Leicht", "Aus"]) {
-    await setting.selectOption({ label });
+    await setting.locator("label", { hasText: label }).click();
     // The scene needs a moment to draw, so wait for a picture that is new.
     await expect
       .poll(async () => pictures.has((await page.screenshot()).toString("base64")))
@@ -41,7 +42,8 @@ test("changes the dither at once and remembers it", async ({ page }) => {
   }
 
   await page.reload();
-  await expect(setting).toHaveValue("off");
+  await page.locator("summary").click();
+  await expect(setting.getByRole("radio", { name: "Aus" })).toBeChecked();
   expect(errors).toEqual([]);
 });
 
