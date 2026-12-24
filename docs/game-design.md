@@ -253,7 +253,7 @@ hits below 17, and an expert who plays the odds. Both buy whatever they can affo
 | Any later table cleared by experts who got there | 60 to 80 % |
 | Gain from owning one joker for the whole run | 5 to 20 points |
 | Runs won with any two jokers from the start | at most 60 % |
-| Every shop service | wins more runs than leaving it out |
+| Every shop service | a gain above its margin of error, compared with leaving it out |
 
 ## Playtest notes
 

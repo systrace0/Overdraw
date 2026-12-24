@@ -11,7 +11,8 @@ changes.
 ## Measure
 
 `pnpm balance` plays 1000 runs per row and prints a Markdown report in about a minute.
-`pnpm balance 4000` is more exact, but takes four times as long. Run it in the background.
+`pnpm balance 4000` takes a few minutes, so run it in the background. Use it for every comparison
+before and after a change, because 1000 runs are too few for small effects.
 
 - Always run it before and after a change, with the same number of runs. Both play the same seeds.
 - Change one number at a time. Otherwise nobody can tell what caused the difference.
@@ -28,7 +29,7 @@ Compare it with the balance goals in `docs/game-design.md`, then ask:
 | Is a joker too strong or useless? | Single jokers: gain, and gain per Eurone |
 | Does a joker feel dead? | Single jokers: hands it helped in |
 | Is there a combination that breaks the game? | Pairs: runs won and synergy |
-| Is a shop service worth its price? | Whole runs: expert with and without it |
+| Is a shop service worth its price? | What the shop adds: gain with its margin |
 
 A joker with a small gain can still be good if it is fun to build around. A look at its best pair
 shows whether that is possible.
@@ -36,10 +37,14 @@ shows whether that is possible.
 ## Limits of the bots
 
 - The beginner never swaps or doubles down. Real players lie between beginner and expert.
-- The expert maximizes the points of the current hand. It does not save swaps or chase a win streak,
-  does not play toward a joker over several hands and never respins. Jokers that need a plan look
-  weaker than they are.
+- The expert maximizes the points of the current hand, even in the last hand, where only the target
+  counts. This costs it a few wins, mostly at the last table.
+- It does not save swaps, chase a win streak or play toward a joker over several hands. Jokers that
+  need a plan look weaker than they are.
 - Both buy whatever they can afford. A player who chooses well wins more often.
+- They always remove a 6, 5 or 4, and never respin. The report says nothing about respins.
+- The single joker rows assume that the player owns it from the first table on. In a real run it
+  comes from the shop later, so its gain is smaller.
 - The bot knows cards by rank only, and assumes a full deck for the dealer.
 
 If new content depends on something the bot ignores, such as suits or the order of hands, improve

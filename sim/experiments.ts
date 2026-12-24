@@ -54,6 +54,15 @@ export function createReport(results: Results): string {
         ...tableNumbers().map((n) => clearRate(get(name), n)),
       ]),
     ),
+    "## What the shop adds, for the expert",
+    table(
+      ["Service", "Gain"],
+      [
+        ["Jokers", formatGain(compare(get("onlyJokers"), base))],
+        ["Card removal without jokers", formatGain(compare(get("onlyRemoval"), base))],
+        ["Card removal with jokers", formatGain(compare(get("expert"), get("onlyJokers")))],
+      ],
+    ),
     "## Tables, for the expert with the shop",
     table(
       ["Table", "Target", "Rule", "Cleared by those who got there", "Hands to clear", "Cash after"],
