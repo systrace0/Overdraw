@@ -1,64 +1,75 @@
 import { create } from "zustand";
 import { applyAction, type Action, type GameEvent } from "../engine/actions";
 import { createInitialState, type GameState } from "../engine/state";
-import { applyEvent, EMPTY_TABLE, isVisible, type TableView } from "./tableView";
+import { applyEvent, EMPTY_TABLE, isVisible, prepareView, type TableView } from "./tableView";
 
 const EVENT_PAUSE_MS = 380;
+/** Keeps a double click from also pressing the button that appears next. */
+const MIN_INPUT_BLOCK_MS = 250;
 
 interface GameStore {
   readonly seed: string;
+  /**
+   * The engine state on screen. An action changes it only after its events were shown, because
+   * the new state would give away the result.
+   */
   readonly game: GameState;
   readonly view: TableView;
   /** True while events are still being shown. No action is possible until then. */
   readonly isPlaying: boolean;
   act(action: Action): void;
-  startNewTable(): void;
+  startNewRun(): void;
 }
 
-/** Changes with every new table, so that a running playback notices and stops. */
+/** Changes with every new run, so that a running playback notices and stops. */
 let playbackId = 0;
 
 export const useGameStore = create<GameStore>()((set, get) => {
-  async function play(events: readonly GameEvent[]) {
+  async function play(events: readonly GameEvent[], nextGame: GameState) {
     const id = ++playbackId;
+    const minimumBlock = wait(MIN_INPUT_BLOCK_MS);
     const pause = prefersReducedMotion() ? 0 : EVENT_PAUSE_MS;
     for (const event of events) {
       set(({ view }) => ({ view: applyEvent(view, event) }));
       if (pause > 0 && isVisible(event)) await wait(pause);
       if (id !== playbackId) return;
     }
-    set({ isPlaying: false });
+    await minimumBlock;
+    if (id !== playbackId) return;
+    set({ game: nextGame, isPlaying: false });
   }
 
   return {
-    ...createTable(readSeedFromUrl() ?? createSeed()),
+    ...createRun(readSeedFromUrl() ?? createSeed()),
     act(action) {
       const { game, view, isPlaying } = get();
       if (isPlaying) return;
       const result = applyAction(game, action);
       if (!result.ok) return;
-      const start = action.type === "deal" ? { ...EMPTY_TABLE, score: view.score } : view;
-      set({ game: result.state, view: start, isPlaying: true });
-      void play(result.events);
+      set({ view: prepareView(view, action), isPlaying: true });
+      void play(result.events, result.state);
     },
-    startNewTable() {
-      playbackId++;
-      set(createTable(createSeed()));
+    startNewRun() {
+      const run = createRun(createSeed());
+      set({ ...run, isPlaying: true });
+      void play([], run.game);
     },
   };
 });
 
-function createTable(seed: string) {
+function createRun(seed: string) {
   return { seed, game: createInitialState(seed), view: EMPTY_TABLE, isPlaying: false };
 }
 
-/** `?seed=...` replays a known table, for tests and bug reports. */
+/** `?seed=...` replays a known run, for tests and bug reports. */
 function readSeedFromUrl(): string | null {
   return new URLSearchParams(window.location.search).get("seed");
 }
 
 function createSeed(): string {
-  return crypto.randomUUID().slice(0, 8);
+  // Unlike randomUUID, this also works on plain HTTP in a local network.
+  const [value = 0] = crypto.getRandomValues(new Uint32Array(1));
+  return value.toString(16).padStart(8, "0");
 }
 
 function prefersReducedMotion(): boolean {

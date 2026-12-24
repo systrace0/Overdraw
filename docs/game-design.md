@@ -88,12 +88,15 @@ apply to wins only.
 - The player owns a personal deck that persists for the run. It starts with **26 cards**
   (spades and hearts), so adding or removing a single card is noticeable.
 - The dealer draws from a separate standard 52-card deck that the player cannot change.
-- Both decks are reshuffled at the start of each table. If a deck runs out during a table, its
+- Both decks are reshuffled at the start of each table, from all cards the player owns and all 52
+  dealer cards. If a deck runs out during a table, its
   discard pile is shuffled back in.
 
 ## Economy
 
-- Start with $4. Clearing a table pays $4, plus $1 per unused hand.
+- Start with $4. Clearing a table pays $4, plus $1 per unused hand. An unused hand is one that
+  was not dealt. The last table pays as well, although no shop follows it.
+- The shop opens after every table except the last one.
 - The shop offers 2 jokers and 1 deck service. Up to 5 jokers can be held.
 - Cash is fictional. There is no real money and there are no purchases, ever.
 
@@ -121,6 +124,7 @@ rule, table 3 is the boss.
 | House Edge | Boss | The dealer draws to 17 and wins every push |
 
 **Shop service:** remove one card from your deck for $3. The deck cannot go below 15 cards.
+It can be used once per shop visit and cannot be undone.
 
 ## Look and feel
 

@@ -11,9 +11,13 @@ interface CardViewProps {
   /** Null stands for a face-down card. */
   card: Card | null;
   onPick?: ((cardId: string) => void) | undefined;
+  /** What picking does, for the accessible name. */
+  pickLabel?: string;
+  /** For cards that stay picked until something else happens. */
+  isPicked?: boolean;
 }
 
-export function CardView({ card, onPick }: CardViewProps) {
+export function CardView({ card, onPick, pickLabel = "Swap", isPicked }: CardViewProps) {
   if (!card) {
     return <div className="card card-back" role="img" aria-label="Face-down card" />;
   }
@@ -33,7 +37,8 @@ export function CardView({ card, onPick }: CardViewProps) {
     <button
       type="button"
       className={`${className} card-pickable`}
-      aria-label={`Swap ${label}`}
+      aria-label={`${pickLabel} ${label}`}
+      aria-pressed={isPicked}
       onClick={() => onPick(id)}
     >
       {face}
