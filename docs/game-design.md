@@ -110,6 +110,7 @@ rule, table 3 is the boss.
 
 ## Look and feel
 
+- **Platform:** laptop and desktop browsers with mouse and keyboard. Phones are not a target.
 - **Setting:** a darkened room with one warm lamp above the table. The edges fall into shadow.
   The mood is cozy with a slight unease, never horror.
 - **Dither:** ordered dithering with a slightly reduced color palette, inspired by PS1 and PS2
@@ -120,6 +121,38 @@ rule, table 3 is the boss.
   and suits must be readable at a glance; if an effect harms that, reduce the effect.
 - **Settings:** dither strength (including off) and reduced motion.
 - All names, art, audio and text are original. Balatro inspires the structure only.
+
+### Table
+
+The reference is an old saloon blackjack table, seen from behind the player's seat.
+
+- Half-round table: the dealer on the straight side, 4 seats along the curve
+- Worn dark red felt, a wooden rim, and curved lettering printed on the felt
+- A marked circle in front of each seat, chip stacks and a wooden chip tray
+- A dealer who stays partly in shadow, so that hands and cards draw the attention
+- Solo play uses one seat. The other three stay empty until multiplayer.
+
+### Interface
+
+- **Player list, bottom left:** one row per player with the name, the main value and a short
+  status such as "Thinking...". No portraits. Solo shows a single row. Which value matters most
+  is decided once the game is playable.
+- **Prompts:** one short line at the bottom center says what the player can do now.
+- **Main font:** a slanted, chunky pixel serif with a hard shadow, like the text of a 90s PC or
+  console game. It needs a license that allows use on the web. If it is hard to read in small
+  sizes, use an upright pixel font from the same style there.
+
+### Announcements
+
+Important moments appear as red text in the main font, in the center of the screen. Two sizes:
+
+| Size | Used for | Look |
+|---|---|---|
+| Small | Joker triggers, 21, bust | A short red line that does not block input |
+| Full screen | Boss table, natural blackjack, sabotage | The same words repeated in dim gray across a black screen, with a red glow at the edges and the red line in the center |
+
+Full-screen announcements stay rare, last about a second and can be skipped. There is no fast
+flashing, and reduced motion replaces them with the small version.
 
 ## Questions for the first playtest
 
