@@ -19,6 +19,15 @@ describe("createRandomStreams", () => {
     expect(second).toEqual(first);
   });
 
+  // From a separate implementation of xmur3 and sfc32. If these change, every seed, saved run and
+  // replay changes too. This also covers the largest valid bound.
+  it.each([
+    { seed: "seed", expected: [1645071926, 1561809553, 2167987762, 3659100947] },
+    { seed: "", expected: [2744218299, 1508118149, 114038413, 3369807767] },
+  ])('keeps the known sequence of seed "$seed"', ({ seed, expected }) => {
+    expect(rollMany(createRandomStreams(seed).shop, 4, 2 ** 32).values).toEqual(expected);
+  });
+
   it("gives different results for different seeds", () => {
     const seeds = ["", "a", "b", "seed-1", "seed-2"];
     const sequences = seeds.map((seed) => rollMany(createRandomStreams(seed).shop, 10).values);
