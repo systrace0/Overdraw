@@ -29,7 +29,7 @@ Each milestone ends with a review by the project owner before the next one start
 - [ ] First card art in pixel and dither style
 - [ ] HUD, shop, and win and loss screens
 - [ ] Main pixel font and announcements
-- [ ] First version of the dither effect, with a strength setting
+- [ ] First version of the dither effect in the style of Buckshot Roulette, with a strength setting
 - [ ] Preview deployment
 
 **Gate: playtest.** Decide what stays, changes or goes before adding content.

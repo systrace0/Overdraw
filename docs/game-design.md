@@ -150,14 +150,33 @@ It can be used once per shop visit and cannot be undone.
 - **Platform:** laptop and desktop browsers with mouse and keyboard. Phones are not a target.
 - **Setting:** a darkened room with one warm lamp above the table. The edges fall into shadow.
   The mood is cozy with a slight unease, never horror.
-- **Dither:** ordered dithering with a slightly reduced color palette, inspired by PS1 and PS2
-  era games such as Silent Hill. Subtle enough for long sessions.
+- **Dither:** the look of Buckshot Roulette is the main reference, see below. Clearly visible, but
+  comfortable for long sessions.
 - **Not low-poly:** smooth geometry and proper lighting. The retro feel comes from
   post-processing, not from crude models. No vertex wobble or texture warping.
 - **Readability wins:** dithering applies to the 3D scene only. UI text stays crisp. Card ranks
   and suits must be readable at a glance; if an effect harms that, reduce the effect.
 - **Settings:** dither strength (including off) and reduced motion.
 - All names, art, audio and text are original. Balatro inspires the structure only.
+
+### Style reference: Buckshot Roulette
+
+The owner wants the dither effect to look like the one in Buckshot Roulette. It is a reference for
+the style only: no assets, characters, props or layouts are copied.
+
+What makes that look:
+
+- The 3D scene is rendered at a low resolution and scaled up without smoothing, so single pixels
+  are visible.
+- A fine dither pattern replaces smooth color gradients, most visible in shadows and on surfaces.
+- Few, muted colors: brown, dark red, olive and bone. Small glowing accents stand out against them.
+- The background sinks into black. Only what is close to the lamp can be seen.
+- Players are little more than a face or mask and a pair of hands that come out of the dark. This
+  also keeps our dummy characters simple.
+- A wide view from the seat, close to a table full of objects.
+
+What stays different in Overdraw: a warm lamp and a cozy mood instead of horror, a card table
+instead of weapons, and cards that are always easy to read.
 
 ### Table
 
