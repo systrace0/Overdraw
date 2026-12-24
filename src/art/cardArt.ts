@@ -1,4 +1,5 @@
 import type { Card, Suit } from "../engine/cards";
+import { drawRankPicture } from "./cardPictures";
 import { dither } from "./dither";
 import { drawPixelText, getContext } from "./pixelText";
 
@@ -9,6 +10,7 @@ const PAPER = "#e8d8b6";
 const BLACK = "#231612";
 const RED = "#a8221c";
 const BRASS = "#b48c55";
+const ACCENT = "#c98a2b";
 
 /** Suits as pixel art: `#` is filled. */
 const SUITS: Record<Suit, readonly string[]> = {
@@ -83,9 +85,18 @@ export function drawCardFace({ rank, suit }: Card, layout: FaceLayout): HTMLCanv
   const color = suit === "hearts" || suit === "diamonds" ? RED : BLACK;
   const isWide = rank === "10";
   if (layout === "held") {
-    const text = drawPixelText(rank, { size: isWide ? 32 : 36, color, depth: 0 });
-    context.drawImage(text, isWide ? 2 : 4, -1);
-    drawPattern(context, SUITS[suit], color, 15, 36, 2);
+    drawFrame(context, color);
+    if (rank === "A") {
+      drawPattern(context, SUITS[suit], color, 9, 33, 2);
+      drawPattern(context, EYE, PAPER, 17, 43, 1);
+      drawPattern(context, PUPIL, ACCENT, 22, 44, 1);
+    } else {
+      const colors = { ink: color, paper: PAPER, accent: ACCENT };
+      drawRankPicture(context, rank, colors, 8, 29);
+    }
+    const text = drawPixelText(rank, { size: isWide ? 24 : 28, color, depth: 0 });
+    context.drawImage(text, isWide ? 2 : 4, 0);
+    drawPattern(context, SUITS[suit], color, 28, 6, 1);
   } else {
     const text = drawPixelText(rank, { size: 40, color, depth: 0 });
     const width = isWide ? 42 : text.width * 1.2;
@@ -96,6 +107,29 @@ export function drawCardFace({ rank, suit }: Card, layout: FaceLayout): HTMLCanv
     drawPattern(context, SUITS[suit], color, 17, 53, 1);
   }
   return canvas;
+}
+
+const EYE = [
+  "....######....",
+  "..##########..",
+  "##############",
+  "##############",
+  "..##########..",
+  "....######....",
+];
+const PUPIL = [".##.", "####", "####", ".##."];
+
+/** A thin double line with notched corners. */
+function drawFrame(context: CanvasRenderingContext2D, color: string) {
+  context.fillStyle = color;
+  const right = CARD_WIDTH - 3;
+  const bottom = CARD_HEIGHT - 3;
+  context.fillRect(6, 2, right - 9, 1);
+  context.fillRect(6, bottom, right - 9, 1);
+  context.fillRect(2, 6, 1, bottom - 9);
+  context.fillRect(right, 6, 1, bottom - 9);
+  context.fillStyle = ACCENT;
+  for (const x of [3, right - 2]) for (const y of [3, bottom - 2]) context.fillRect(x, y, 2, 2);
 }
 
 export function drawCardBack(): HTMLCanvasElement {
