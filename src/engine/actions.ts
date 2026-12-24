@@ -22,6 +22,7 @@ export type ActionError =
 export type GameEvent =
   /** The discard pile was shuffled back in, just before the next card is drawn. */
   | { readonly type: "deckReshuffled"; readonly owner: Participant }
+  /** While `faceDown` is true, the client must not show the card or name it in any text. */
   | {
       readonly type: "cardDealt";
       readonly to: Participant;

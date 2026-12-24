@@ -6,7 +6,8 @@ import {
   type ActionError,
   type GameEvent,
 } from "./actions";
-import type { Card, Rank } from "./cards";
+import { createDealerCards, type Card, type Rank } from "./cards";
+import { createShuffledDeck } from "./deck";
 import { evaluateHand } from "./hand";
 import { createRandomStreams, randomInt } from "./random";
 import { createInitialState, getVisibleDealerCards, type GameState } from "./state";
@@ -68,6 +69,14 @@ describe("createInitialState", () => {
     expect(state.playerDeck.drawPile).toHaveLength(26);
     expect(state.dealerDeck.drawPile).toHaveLength(52);
     expect(createInitialState("other").playerDeck).not.toEqual(state.playerDeck);
+  });
+
+  it("shuffles the dealer deck with the dealer's own random stream", () => {
+    const expected = createShuffledDeck(
+      createDealerCards(),
+      createRandomStreams("seed").dealerDeck,
+    );
+    expect(createInitialState("seed").dealerDeck).toEqual(expected.deck);
   });
 });
 
@@ -364,6 +373,21 @@ describe("table", () => {
     expect(state.playerDeck.discardPile).toEqual([]);
   });
 
+  it("reshuffles the dealer deck with the dealer's own random stream", () => {
+    const discardPile = createTestCards("dealer", ["2", "3", "4", "5", "6", "7", "8"]);
+    const start = createTestState(["2", "3"], [], { dealerDeck: { drawPile: [], discardPile } });
+    const expected = createShuffledDeck(discardPile, start.random.dealerDeck);
+    const { state, events } = play(start, DEAL);
+    expect(events[1]).toEqual({ type: "deckReshuffled", owner: "dealer" });
+    expect(handOf(state).dealerCards).toEqual(expected.deck.drawPile.slice(0, 2));
+    expect(state.random).toEqual({ ...start.random, dealerDeck: expected.random });
+  });
+
+  it("goes on while one hand is left", () => {
+    const start = createTestState(["10", "9"], ["10", "8"], { handsLeft: 2 });
+    expect(play(start, DEAL, STAND).state).toMatchObject({ phase: "waitingForDeal", handsLeft: 1 });
+  });
+
   it.each([
     { score: 21, phase: "tableCleared" },
     { score: 20, phase: "waitingForDeal" },
@@ -536,6 +560,7 @@ describe("random play", () => {
         if (inPlay) expect(evaluateHand(inPlay.playerCards).total).toBeLessThan(21);
       });
       expect(end.phase).toBe(end.score >= 40 ? "tableCleared" : "tableLost");
+      if (end.phase === "tableLost") expect(end.handsLeft).toBe(0);
       phases.add(end.phase);
     }
     // Both endings were really played.
