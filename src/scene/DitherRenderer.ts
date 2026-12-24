@@ -10,11 +10,10 @@ import {
 } from "three";
 import { FullScreenQuad } from "three/examples/jsm/postprocessing/Pass.js";
 
-export interface DitherLook {
-  /** Height of the rendered picture in pixels. It is scaled up to the screen without smoothing. */
-  readonly lines: number;
-  readonly brightnessSteps: number;
-}
+/** Height of the rendered picture in pixels, about. It is scaled up without smoothing. */
+const LINES = 330;
+/** Fewer steps make the pattern stronger. */
+const BRIGHTNESS_STEPS = 12;
 
 /** Renders a scene in low resolution, with a dither pattern in place of smooth gradients. */
 export class DitherRenderer {
@@ -28,7 +27,7 @@ export class DitherRenderer {
       picture: { value: this.target.texture },
       pictureSize: { value: new Vector2() },
       visibleSize: { value: new Vector2() },
-      brightnessSteps: { value: 1 },
+      brightnessSteps: { value: BRIGHTNESS_STEPS },
     },
     vertexShader: VERTEX_SHADER,
     fragmentShader: FRAGMENT_SHADER,
@@ -38,10 +37,10 @@ export class DitherRenderer {
   private readonly quad = new FullScreenQuad(this.material);
   private readonly screen = new Vector2();
 
-  render(renderer: WebGLRenderer, scene: Scene, camera: Camera, look: DitherLook) {
+  render(renderer: WebGLRenderer, scene: Scene, camera: Camera) {
     const { width, height } = renderer.getDrawingBufferSize(this.screen);
     // Whole screen pixels only. Otherwise some picture pixels would be wider than others.
-    const pixelSize = Math.max(1, Math.round(height / look.lines));
+    const pixelSize = Math.max(1, Math.round(height / LINES));
     const columns = Math.ceil(width / pixelSize);
     const lines = Math.ceil(height / pixelSize);
     this.target.setSize(columns, lines);
@@ -49,7 +48,6 @@ export class DitherRenderer {
     const { uniforms } = this.material;
     uniforms.pictureSize?.value.set(columns, lines);
     uniforms.visibleSize?.value.set(width / pixelSize, height / pixelSize);
-    if (uniforms.brightnessSteps) uniforms.brightnessSteps.value = look.brightnessSteps;
 
     renderer.setRenderTarget(this.target);
     renderer.render(scene, camera);

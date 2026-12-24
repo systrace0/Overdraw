@@ -31,7 +31,7 @@ Each milestone ends with a review by the project owner before the next one start
 - [x] First card and joker art in pixel and dither style
 - [x] Interface in the look of the game, with the same dither: table, shop, win and loss
 - [ ] Main pixel font and announcements
-- [x] First version of the dither effect in the style of Buckshot Roulette, with a strength setting
+- [x] First version of the dither effect in the style of Buckshot Roulette
 - [ ] Preview deployment
 
 **Gate: playtest.** Decide what stays, changes or goes before adding content.

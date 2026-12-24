@@ -1,7 +1,6 @@
 import { useRef } from "react";
 import { TABLE_COUNT } from "../engine/state";
 import { useGameStore } from "../store/gameStore";
-import { DitherSetting } from "./DitherSetting";
 import { JokerList } from "./JokerList";
 import { PixelText } from "./PixelText";
 import { ScoringHelp } from "./ScoringHelp";
@@ -44,7 +43,6 @@ export function GameScreen() {
         </summary>
         <div className="help-page">
           <ScoringHelp />
-          <DitherSetting />
           <PixelText look="dim">{`Seed: ${seed}`}</PixelText>
         </div>
       </details>

@@ -40,7 +40,6 @@ ul {
 }
 
 .screen button,
-.screen label,
 .help,
 .jokers,
 .shop,
@@ -94,15 +93,12 @@ ul {
 }
 
 .plate:hover:not(:disabled),
-.plate:focus-visible,
-.plate:has(:focus-visible),
-.plate:has(:checked) {
+.plate:focus-visible {
   border-color: #ffa75c;
   background-color: #96291d;
 }
 
-.plate:focus-visible,
-.plate:has(:focus-visible) {
+.plate:focus-visible {
   outline: var(--px) solid #f7e6c2;
   outline-offset: var(--px);
 }
@@ -454,7 +450,7 @@ ul {
   max-width: calc(158 * var(--px));
 }
 
-/* Help and settings */
+/* Help */
 
 .help {
   position: absolute;
@@ -487,11 +483,6 @@ ul {
   display: flex;
   flex-direction: column;
   gap: calc(4 * var(--px));
-}
-
-.dither-setting {
-  display: flex;
-  gap: calc(5 * var(--px));
 }
 
 @media (prefers-reduced-motion: reduce) {

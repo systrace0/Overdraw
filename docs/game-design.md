@@ -174,8 +174,8 @@ It can be used once per shop visit and cannot be undone.
   cards, text and buttons. Nothing looks like a web page on top of a 3D scene.
 - **Readability wins:** card ranks, suits and numbers must be readable at a glance. Make them larger
   before reducing the effect.
-- **Settings:** dither strength (off, light or strong, which is the default). Reduced motion follows
-  the setting of the operating system and also keeps the camera still.
+- **Settings:** none so far. The dither has one fixed strength that the owner chose. Reduced motion
+  follows the setting of the operating system and also keeps the camera still.
 - All names, art, audio and text are original. Balatro inspires the structure only.
 
 ### Style reference: Buckshot Roulette
@@ -211,7 +211,7 @@ The reference is an old saloon blackjack table, seen from behind the player's se
 
 - **Camera:** seen from the player's seat and pointed at the cards. The player can look a little to
   the sides, toward the other seats, but cannot turn around. The view follows the pointer: hardly
-  near the center, more toward the edges of the screen.
+  near the center and over the interface, and fully only at the left and right edge, halfway up.
 - **Own cards** float at the bottom of the screen, as if the player sat at the table and held them,
   but without visible hands or arms. They move a tiny bit up and down and tilt a little, just enough
   not to look static. They follow the view when the player looks at the interface, but only up to a

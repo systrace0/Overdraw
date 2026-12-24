@@ -19,7 +19,7 @@ One package with strict boundaries. Split it into workspaces only when a server 
 src/
   engine/    Pure game logic. No React, Three.js, DOM or I/O.
     content/ Jokers and table rules
-  store/     Connects the engine to the client, and keeps the settings of this device
+  store/     Connects the engine to the client
   art/       Pixel art drawn in code: cards, jokers, lettering, dither
   scene/     3D table, cards, lighting, post-processing
   ui/        HUD, shop, help, settings
