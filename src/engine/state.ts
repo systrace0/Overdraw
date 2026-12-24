@@ -68,7 +68,7 @@ export interface GameState {
   readonly phase: Phase;
   /** Counts from 1 to `TABLE_COUNT`. In the shop, this is still the table just cleared. */
   readonly tableNumber: number;
-  /** Whole dollars. */
+  /** Whole Euronen. */
   readonly cash: number;
   /**
    * Every card the player owns. The deck is rebuilt from this list for each table, so until the
