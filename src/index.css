@@ -120,6 +120,14 @@ body {
   outline: 2px solid #ffb765;
 }
 
+.card-pickable[aria-pressed="false"] {
+  outline: none;
+}
+
+.card-pickable[aria-pressed="true"] {
+  outline-width: 4px;
+}
+
 .card-pickable:hover,
 .card-pickable:focus-visible {
   transform: translateY(-0.5rem);
@@ -143,6 +151,36 @@ body {
 .outcome strong {
   color: #ff5a4d;
   font-size: 1.9rem;
+}
+
+/* Shop. It leaves room for the open help on the right. */
+
+.shop {
+  position: absolute;
+  top: 6.5rem;
+  right: 23rem;
+  left: 1.5rem;
+}
+
+.shop h2,
+.shop h3 {
+  margin: 0;
+  font-weight: normal;
+}
+
+.shop p {
+  margin: 0.25rem 0 1.25rem;
+}
+
+.deck-row {
+  display: flex;
+  gap: 0.4rem;
+  margin-top: 0.75rem;
+}
+
+.deck-row .card {
+  width: 4rem;
+  height: 5.6rem;
 }
 
 /* Interface */

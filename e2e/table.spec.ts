@@ -1,6 +1,6 @@
-import { expect, test, type Page } from "@playwright/test";
+import { expect, test, type Locator, type Page } from "@playwright/test";
 import { applyAction, type Action } from "../src/engine/actions";
-import type { Card } from "../src/engine/cards";
+import { createPlayerStartingCards, type Card } from "../src/engine/cards";
 import { evaluateHand } from "../src/engine/hand";
 import { createInitialState, type GameState } from "../src/engine/state";
 
@@ -12,12 +12,18 @@ function advance(state: GameState, action: Action): GameState {
 
 /** Compares everything the player sees at a table with the engine. */
 async function expectTable(page: Page, state: GameState) {
+  await expect(page.getByText(`Table ${state.tableNumber} of 3`)).toBeVisible();
+  await expectCash(page, state);
   await expect(page.getByTestId("score")).toHaveText(`${state.score} / ${state.targetScore}`);
   await expect(
     page.getByText(`Hands left: ${state.handsLeft} · Swaps left: ${state.swapsLeft}`),
   ).toBeVisible();
   await expectCards(page, "Your hand", state.hand?.playerCards ?? []);
   if (state.hand?.outcome) await expectCards(page, "Dealer hand", state.hand.dealerCards);
+}
+
+async function expectCash(page: Page, { cash }: GameState) {
+  await expect(page.getByTestId("cash")).toHaveText(`Cash: $${cash}`);
 }
 
 async function expectCards(page: Page, hand: string, cards: readonly Card[]) {
@@ -75,23 +81,95 @@ test.afterEach(() => {
   expect(errors).toEqual([]);
 });
 
-for (const { seed, title } of [
-  { seed: "run-21757", title: "Table cleared" },
-  { seed: "run-1138", title: "The house wins" },
-]) {
-  test(`plays a whole table with seed ${seed}`, async ({ page }) => {
-    await page.goto(`/?seed=${seed}`);
-    await expect(page.locator("canvas")).toBeVisible();
-    const pressed = new Set<string>();
-    await playTable(page, createInitialState(seed), pressed);
-    expect([...pressed]).toEqual(expect.arrayContaining(["hit", "doubleDown"]));
-
-    await expect(page.getByRole("heading", { name: title })).toBeVisible();
-    await page.getByRole("button", { name: "New table" }).click();
-    await expect(page.getByTestId("score")).toHaveText("0 / 40");
-    await expect(page.getByRole("button", { name: "Deal" })).toBeEnabled();
-  });
+function cardLabels(prefix: string, cards: readonly Card[]) {
+  return cards.map(({ rank, suit }) => `${prefix}${rank} of ${suit}`);
 }
+
+async function accessibleNames(cards: Locator) {
+  return cards.evaluateAll((all) => all.map((card) => card.getAttribute("aria-label")));
+}
+
+async function expectPayout(page: Page, { handsLeft }: GameState) {
+  const text = handsLeft > 0 ? `Payout: $4 + $${handsLeft} for unused hands` : "Payout: $4";
+  await expect(page.getByText(text, { exact: true })).toBeVisible();
+}
+
+/** Goes from a cleared table through the shop, removing one spade, to the next table. */
+async function visitShop(page: Page, cleared: GameState, rank: string): Promise<GameState> {
+  await page.getByRole("button", { name: "Go to the shop" }).click();
+  await expect(page.getByRole("heading", { name: "Shop" })).toBeVisible();
+  let state = advance(cleared, { type: "enterShop" });
+  await expectCash(page, state);
+
+  // The starting cards are already sorted by suit and rank.
+  const deck = page.getByRole("region", { name: "Shop" });
+  expect(await accessibleNames(deck.getByRole("button"))).toEqual(
+    cardLabels("Choose ", state.ownedCards),
+  );
+  await expect(page.getByRole("button", { name: "Choose a card to remove" })).toBeDisabled();
+  await deck.getByRole("button", { name: `Choose ${rank} of spades` }).click();
+  await page.getByRole("button", { name: `Remove ${rank} of spades for $3` }).click();
+  state = advance(state, { type: "removeCard", cardId: `player-spades-${rank}` });
+
+  await expect(page.getByText("You already removed a card on this visit.")).toBeVisible();
+  await expect(page.getByRole("button", { name: /^(Choose|Remove)/ })).toHaveCount(0);
+  await expectCash(page, state);
+  expect(await accessibleNames(deck.getByRole("img"))).toEqual(cardLabels("", state.ownedCards));
+
+  state = advance(state, { type: "leaveShop" });
+  await page
+    .getByRole("button", { name: `Go to table ${state.tableNumber} (target ${state.targetScore})` })
+    .click();
+  await expectTable(page, state);
+  return state;
+}
+
+async function expectNewRun(page: Page) {
+  await page.getByRole("button", { name: "New run" }).click();
+  await expect(page.getByText("Table 1 of 3")).toBeVisible();
+  await expect(page.getByTestId("score")).toHaveText("0 / 40");
+  await expect(page.getByTestId("cash")).toHaveText("Cash: $4");
+  await expect(page.getByRole("button", { name: "Deal" })).toBeEnabled();
+}
+
+test("wins a whole run", async ({ page }) => {
+  await page.goto("/?seed=run-21757");
+  await expect(page.locator("canvas")).toBeVisible();
+  const pressed = new Set<string>();
+  let state = createInitialState("run-21757");
+
+  for (const rank of ["5", "6"]) {
+    state = await playTable(page, state, pressed);
+    await expect(page.getByRole("heading", { name: "Table cleared" })).toBeVisible();
+    await expectPayout(page, state);
+    state = await visitShop(page, state, rank);
+  }
+  state = await playTable(page, state, pressed);
+
+  expect(state.phase).toBe("runWon");
+  expect(state.ownedCards).toHaveLength(createPlayerStartingCards().length - 2);
+  expect([...pressed].sort()).toEqual(["deal", "doubleDown", "hit", "stand"]);
+  await expect(page.getByRole("heading", { name: "You win the run" })).toBeVisible();
+  await expect(page.getByText("You cleared all 3 tables.")).toBeVisible();
+  await expectPayout(page, state);
+  await expect(page.getByRole("button", { name: "Go to the shop" })).toHaveCount(0);
+  await expectNewRun(page);
+});
+
+test("loses a run at the second table", async ({ page }) => {
+  await page.goto("/?seed=run-18569");
+  const pressed = new Set<string>();
+  const cleared = await playTable(page, createInitialState("run-18569"), pressed);
+  const lost = await playTable(page, await visitShop(page, cleared, "5"), pressed);
+
+  expect(lost.phase).toBe("runLost");
+  await expect(page.getByRole("heading", { name: "The house wins" })).toBeVisible();
+  await expect(
+    page.getByText(`You reached table 2 of 3. ${lost.score} of 75 points`),
+  ).toBeVisible();
+  await expect(page.getByText("Payout")).toHaveCount(0);
+  await expectNewRun(page);
+});
 
 test("swaps the chosen card", async ({ page }) => {
   const seed = "swap-1";
@@ -130,6 +208,22 @@ test("keyboard focus moves on to the next button", async ({ page }) => {
   await page.keyboard.press("Enter");
   await expect(page.getByRole("button", { name: "Hit" })).toBeFocused();
   await page.getByRole("button", { name: "Stand" }).focus();
+  await page.keyboard.press("Enter");
+  await expect(page.getByRole("button", { name: "Deal" })).toBeFocused();
+});
+
+test("keyboard focus moves through the shop to the next table", async ({ page }) => {
+  // This seed clears the first table with an opening blackjack.
+  await page.goto("/?seed=motion-1");
+  await page.getByRole("button", { name: "Deal" }).focus();
+  await page.keyboard.press("Enter");
+  await expect(page.getByRole("button", { name: "Go to the shop" })).toBeFocused();
+  await page.keyboard.press("Enter");
+  await expect(page.getByRole("button", { name: "Choose A of spades" })).toBeFocused();
+  await page.keyboard.press("Enter");
+  await page.getByRole("button", { name: "Remove A of spades for $3" }).focus();
+  await page.keyboard.press("Enter");
+  await expect(page.getByRole("button", { name: "Go to table 2 (target 75)" })).toBeFocused();
   await page.keyboard.press("Enter");
   await expect(page.getByRole("button", { name: "Deal" })).toBeFocused();
 });

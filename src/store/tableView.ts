@@ -1,4 +1,4 @@
-import type { Action, GameEvent } from "../engine/actions";
+import type { Action, GameEvent, Payout } from "../engine/actions";
 import type { Card } from "../engine/cards";
 import type { HandOutcome } from "../engine/state";
 
@@ -10,6 +10,8 @@ export interface TableView {
   readonly isBust: boolean;
   readonly outcome: HandOutcome | null;
   readonly score: number;
+  /** What the table paid. Null until it is cleared. */
+  readonly payout: Payout | null;
 }
 
 export const EMPTY_TABLE: TableView = {
@@ -18,6 +20,7 @@ export const EMPTY_TABLE: TableView = {
   isBust: false,
   outcome: null,
   score: 0,
+  payout: null,
 };
 
 /** The view an action starts from, before its first event. A deal clears the last hand. */
@@ -47,13 +50,15 @@ export function applyEvent(view: TableView, event: GameEvent): TableView {
       return { ...view, outcome: event.outcome, score: view.score + event.outcome.score };
     case "bust":
       return event.who === "player" ? { ...view, isBust: true } : view;
-    case "deckReshuffled":
     case "tableCleared":
+      return { ...view, payout: event.payout };
+    case "tableStarted":
+      return EMPTY_TABLE;
+    case "deckReshuffled":
     case "runWon":
     case "runLost":
     case "shopEntered":
     case "cardRemoved":
-    case "tableStarted":
       return view;
   }
 }

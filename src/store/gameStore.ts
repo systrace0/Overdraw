@@ -18,10 +18,10 @@ interface GameStore {
   /** True while events are still being shown. No action is possible until then. */
   readonly isPlaying: boolean;
   act(action: Action): void;
-  startNewTable(): void;
+  startNewRun(): void;
 }
 
-/** Changes with every new table, so that a running playback notices and stops. */
+/** Changes with every new run, so that a running playback notices and stops. */
 let playbackId = 0;
 
 export const useGameStore = create<GameStore>()((set, get) => {
@@ -40,7 +40,7 @@ export const useGameStore = create<GameStore>()((set, get) => {
   }
 
   return {
-    ...createTable(readSeedFromUrl() ?? createSeed()),
+    ...createRun(readSeedFromUrl() ?? createSeed()),
     act(action) {
       const { game, view, isPlaying } = get();
       if (isPlaying) return;
@@ -49,18 +49,19 @@ export const useGameStore = create<GameStore>()((set, get) => {
       set({ view: prepareView(view, action), isPlaying: true });
       void play(result.events, result.state);
     },
-    startNewTable() {
-      playbackId++;
-      set(createTable(createSeed()));
+    startNewRun() {
+      const run = createRun(createSeed());
+      set({ ...run, isPlaying: true });
+      void play([], run.game);
     },
   };
 });
 
-function createTable(seed: string) {
+function createRun(seed: string) {
   return { seed, game: createInitialState(seed), view: EMPTY_TABLE, isPlaying: false };
 }
 
-/** `?seed=...` replays a known table, for tests and bug reports. */
+/** `?seed=...` replays a known run, for tests and bug reports. */
 function readSeedFromUrl(): string | null {
   return new URLSearchParams(window.location.search).get("seed");
 }
