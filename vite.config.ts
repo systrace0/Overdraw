@@ -9,7 +9,5 @@ export default defineConfig({
   },
   test: {
     include: ["src/**/*.test.ts"],
-    // The first unit tests arrive with the engine in M2.
-    passWithNoTests: true,
   },
 });
