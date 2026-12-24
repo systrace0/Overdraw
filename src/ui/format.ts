@@ -41,7 +41,7 @@ export function formatEffect(effect: JokerEffect): string {
   }
 }
 
-/** How a score came together, for example "20 Chips × 8 (Glückssieben +3, Verdoppelt ×2) = +160". */
+/** How a score came together, for example "20 Chips × 8 (Lucky Seven +3, Double Down ×2) = +160". */
 export function formatScore(outcome: HandOutcome): string {
   const { chips, baseMult, doubleDownMult, mult, score, jokerTriggers } = outcome;
   const chipJokers: string[] = [];
@@ -53,7 +53,7 @@ export function formatScore(outcome: HandOutcome): string {
     if (effect.type === "doubleDownMult") multParts.push(`${name} ×${effect.mult}`);
   }
   const isNamed = jokerTriggers.some(({ effect }) => effect.type === "doubleDownMult");
-  if (doubleDownMult > 1 && !isNamed) multParts.push(`Verdoppelt ×${doubleDownMult}`);
+  if (doubleDownMult > 1 && !isNamed) multParts.push(`Double Down ×${doubleDownMult}`);
   const list = (parts: string[]) => (parts.length > 0 ? ` (${parts.join(", ")})` : "");
   return `${chips} Chips${list(chipJokers)} × ${formatNumber(mult)}${list(multParts)} = +${score}`;
 }

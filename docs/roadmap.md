@@ -63,6 +63,19 @@ Not committed. Pick from here after the playtest.
 - Betting: stake chips before a hand to raise the risk and the reward
 - English as a second language, only when the owner asks for it
 
+### One-time and playable cards
+
+Ideas from the owner after the first run with jokers. Both affect the game loop, the fun and the
+fairness, so decide them together with the balancing.
+
+- **Jokers that are used up:** some work only once and then disappear. Safety Net is the first
+  candidate: it saves one hand and is gone. Others stay for the whole run, depending on how strong
+  they are. Open: a lower price for one-time jokers, how a card shows that it is one, and whether it
+  still takes one of the 5 slots.
+- **Cards to play:** cards that the player chooses and plays at the right moment, instead of jokers
+  that always work by themselves. Open: when they can be played, such as before the deal or during a
+  hand, and how many can be held. Sabotage items could work the same way.
+
 ### Shop and economy
 
 - **Pay by performance:** extra Euronen for how a table was played, such as for a blackjack, a win

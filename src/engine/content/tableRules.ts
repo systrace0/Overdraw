@@ -3,7 +3,7 @@ export type TableRuleId = "plainFaces" | "blindDealer" | "houseEdge";
 
 /** Data only so far. A rule without a value keeps the normal rule. */
 export interface TableRuleDefinition {
-  /** Shown to the player, so both texts are in German. */
+  /** Shown to the player: an English name, and a German text with English blackjack terms. */
   readonly name: string;
   readonly description: string;
   /** Boss rules appear only at the last table, and the others never do. */
@@ -19,20 +19,20 @@ export interface TableRuleDefinition {
 
 export const TABLE_RULES: Readonly<Record<TableRuleId, TableRuleDefinition>> = {
   plainFaces: {
-    name: "Gesichtslos",
+    name: "Plain Faces",
     description: "J, Q und K zählen nur 5, für dich und den Dealer.",
     isBoss: false,
     faceCardValue: 5,
   },
   blindDealer: {
-    name: "Blinder Dealer",
+    name: "Blind Dealer",
     description: "Beide Karten des Dealers bleiben verdeckt, bis dein Zug vorbei ist.",
     isBoss: false,
     hidesDealerCards: true,
   },
   houseEdge: {
-    name: "Hausvorteil",
-    description: "Der Dealer zieht bis 17, hält erst ab 18 und gewinnt jedes Unentschieden.",
+    name: "House Edge",
+    description: "Der Dealer zieht bis 17, hält erst ab 18 und gewinnt jeden Push.",
     isBoss: true,
     dealerStandsOn: 18,
     dealerWinsPushes: true,

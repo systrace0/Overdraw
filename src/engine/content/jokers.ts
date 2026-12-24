@@ -12,7 +12,7 @@ export interface WonHand {
 
 /** Data and hooks. A joker without a hook keeps the normal rule. */
 export interface JokerDefinition {
-  /** Shown to the player, so both texts are in German. */
+  /** Shown to the player: an English name, and a German text with English blackjack terms. */
   readonly name: string;
   readonly description: string;
   readonly price: number;
@@ -26,33 +26,33 @@ export interface JokerDefinition {
 
 export const JOKERS: Readonly<Record<JokerId, JokerDefinition>> = {
   safetyNet: {
-    name: "Sicherheitsnetz",
+    name: "Safety Net",
     description:
-      "Du überkaufst dich erst ab 24. Gegen den Dealer zählen 22 und 23 als 21, aber ohne die +10 Chips.",
+      "Du bist erst ab 24 bust. Gegen den Dealer zählen 22 und 23 als 21, aber ohne die +10 Chips.",
     price: 6,
     bustLimit: 23,
   },
   luckySeven: {
-    name: "Glückssieben",
+    name: "Lucky Seven",
     description: "Bei einem Sieg: +3 Mult für jede 7 in deiner Hand.",
     price: 5,
     addMult: ({ cards }) => 3 * cards.filter(({ rank }) => rank === "7").length,
   },
   fullGrip: {
-    name: "Volle Pranke",
+    name: "Full Grip",
     description: "+5 Mult, wenn du mit fünf oder mehr Karten gewinnst.",
     price: 5,
     addMult: ({ cards }) => (cards.length >= 5 ? 5 : 0),
   },
   hotStreak: {
-    name: "Glückssträhne",
+    name: "Hot Streak",
     description: "Bei einem Sieg: +1 Mult für jeden Sieg direkt davor an diesem Tisch.",
     price: 5,
     addMult: ({ winStreak }) => winStreak,
   },
   highRoller: {
     name: "High Roller",
-    description: "Verdoppeln gibt bei einem Sieg Mult ×3 statt ×2.",
+    description: "Ein Double Down gibt bei einem Sieg Mult ×3 statt ×2.",
     price: 4,
     doubleDownMult: 3,
   },

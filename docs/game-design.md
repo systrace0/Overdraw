@@ -33,17 +33,17 @@ Use these words in code, docs and UI.
 
 ### German game text
 
-The game is in German. Code and docs use the English terms above, the game shows these:
+Normal sentences are in German. Blackjack terms and the names of jokers and table rules are in
+English, also inside a German sentence.
 
-| English | In the game |
+| Shown in English | Shown in German |
 |---|---|
-| Table, hand, table rule | Tisch, Hand, Tischregel |
-| Deal, hit, stand | Austeilen, Karte, Halten |
-| Double down, swap | Verdoppeln, Tauschen |
-| Win, push, bust | Gewonnen, Unentschieden, Überkauft |
-| Spades, hearts, diamonds, clubs | Pik, Herz, Karo, Kreuz |
+| Deal, Hit, Stand, Double Down, Swap | Table: Tisch, hand: Hand, table rule: Tischregel |
+| Push, Bust, Blackjack | Win: Gewonnen, dealer wins: Dealer gewinnt |
+| Run, Dealer, Joker, Shop, Chips, Mult | Suits: Pik, Herz, Karo, Kreuz |
+| All joker and table rule names | Descriptions, prompts and help |
 
-Run, dealer, joker, shop, chips, mult and blackjack stay as they are. Card ranks stay J, Q, K, A.
+Card ranks stay J, Q, K, A.
 
 ## Core loop
 
@@ -158,9 +158,6 @@ the next table.
 - **House Edge:** the dealer stands on 18 or more, soft hands included. A lost push scores nothing.
   Winning every push includes natural against natural.
 
-**German names:** Sicherheitsnetz, Glückssieben, Volle Pranke, Glückssträhne and High Roller for the
-jokers; Gesichtslos, Blinder Dealer and Hausvorteil for the table rules.
-
 **Shop service:** remove one card from your deck for 3 Euronen. The deck cannot go below 15 cards.
 It can be used once per shop visit and cannot be undone.
 
@@ -225,6 +222,7 @@ The reference is an old saloon blackjack table, seen from behind the player's se
   is decided once the game is playable.
 - **Hands and swaps left** have to be clear at a glance. The first playtest found the plain text
   hard to follow, so show them as symbols, such as a row of small cards that gets used up.
+- **Cash in the shop** is large and close to the offers, not in the player list.
 - **Prompts:** one short line at the bottom center says what the player can do now.
 - **Main font:** a slanted, chunky pixel serif with a hard shadow, like the text of a 90s PC or
   console game. It needs a license that allows use on the web. If it is hard to read in small
@@ -251,6 +249,16 @@ flashing, and reduced motion replaces them with the small version.
 - Moving from table to table feels like progress, but only slightly.
 - Card removal was ignored. Without jokers there is no reason to shape the deck.
 - Hands left and swaps left are not clear enough.
+
+**2026-12-24, run with jokers, table rules and shop**
+
+- It is getting more fun and heads in the right direction. The look and assets should add a lot.
+- Hot Streak, High Roller and Safety Net clearly make a difference.
+- The balance of cash and shop can be felt. More can be said once there is more content.
+- It is clear why a hand scores what it does.
+- The cash in the shop was too small and too far from the offers.
+- Some jokers should be used up instead of staying for the whole run, see the backlog in
+  `docs/roadmap.md`.
 
 ## Questions for the first playtest
 

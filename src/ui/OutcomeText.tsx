@@ -15,9 +15,9 @@ export function OutcomeText({ outcome, isBust }: { outcome: HandOutcome | null; 
 }
 
 function describe({ result, isNatural, isLostPush }: HandOutcome, isBust: boolean): string {
-  if (isBust) return "Überkauft";
-  if (isLostPush) return "Unentschieden geht an den Dealer";
-  if (result === "push") return "Unentschieden";
+  if (isBust) return "Bust";
+  if (isLostPush) return "Push geht an den Dealer";
+  if (result === "push") return "Push";
   if (result === "loss") return "Dealer gewinnt";
   return isNatural ? "Blackjack!" : "Gewonnen";
 }

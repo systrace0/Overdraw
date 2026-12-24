@@ -1,12 +1,12 @@
 import { describe, expect, it } from "vitest";
 import { applyAction, getAllowedActions, type Action } from "./actions";
-import { createDealerCards, createPlayerStartingCards } from "./cards";
+import { createDealerCards, createPlayerStartingCards, type Card } from "./cards";
 import { createShuffledDeck } from "./deck";
 import { createRandomStreams, randomInt } from "./random";
 import { evaluateFor } from "./rules";
 import { getBuyError } from "./shop";
 import { createInitialState, type GameState } from "./state";
-import { createShopState, createTestState, eventTypes, play, sortedIds } from "./test-helpers";
+import { createShopState, createTestState, eventTypes, play } from "./test-helpers";
 
 const DEAL: Action = { type: "deal" };
 const STAND: Action = { type: "stand" };
@@ -210,9 +210,17 @@ describe("state", () => {
   });
 });
 
+/** Whether these are exactly the cards with these ids, each of them once. */
+function hasExactly(cards: readonly Card[], ids: ReadonlySet<string>) {
+  const found = new Set(cards.map((card) => card.id));
+  return (
+    cards.length === ids.size && found.size === ids.size && [...found].every((id) => ids.has(id))
+  );
+}
+
 describe("random play", () => {
   it("keeps decks, jokers, rules and counters valid through whole runs", () => {
-    const dealerIds = sortedIds(createDealerCards());
+    const dealerIds = new Set(createDealerCards().map((card) => card.id));
     const endings = new Set<string>();
     const actionsSeen = new Set<string>();
 
@@ -226,38 +234,38 @@ describe("random play", () => {
           if (action.type === "removeCard") owned.delete(action.cardId);
           if (action.type === "buyJoker") jokers = [...jokers, action.jokerId];
           actionsSeen.add(action.type);
-          expect(state.jokers).toEqual(jokers);
-          expect(new Set([...jokers, ...state.jokerOffers.filter(Boolean)]).size).toBe(
-            jokers.length + state.jokerOffers.filter(Boolean).length,
-          );
-          expect(state.jokerOffers.length).toBe(state.phase === "shop" ? 2 : 0);
-          expect(state.tableRules).toEqual(tableRules);
-          expect(sortedIds(state.ownedCards)).toEqual([...owned].sort());
-          expect(state.cash).toBeGreaterThanOrEqual(0);
-          expect(state.swapsLeft).toBeGreaterThanOrEqual(0);
-          expect(state.handsLeft).toBeGreaterThanOrEqual(0);
+          const offers = state.jokerOffers.filter((id) => id !== null);
+          const checks: Record<string, boolean> = {
+            jokers: state.jokers.join() === jokers.join(),
+            "different jokers":
+              new Set([...jokers, ...offers]).size === jokers.length + offers.length,
+            "offer count": state.jokerOffers.length === (state.phase === "shop" ? 2 : 0),
+            "table rules": state.tableRules.join() === tableRules.join(),
+            "owned cards": hasExactly(state.ownedCards, owned),
+            cash: state.cash >= 0,
+            "swaps left": state.swapsLeft >= 0,
+            "hands left": state.handsLeft >= 0,
+          };
           // In the shop, the piles still belong to the table before.
-          if (state.phase === "shop") return;
-
-          // The cards of a finished hand are already in the discard piles.
-          const inPlay = state.phase === "playerTurn" ? state.hand : null;
-          const { playerDeck, dealerDeck } = state;
-          expect(
-            sortedIds([
-              ...playerDeck.drawPile,
-              ...playerDeck.discardPile,
-              ...(inPlay?.playerCards ?? []),
-            ]),
-          ).toEqual([...owned].sort());
-          expect(
-            sortedIds([
-              ...dealerDeck.drawPile,
-              ...dealerDeck.discardPile,
-              ...(inPlay?.dealerCards ?? []),
-            ]),
-          ).toEqual(dealerIds);
-          if (inPlay) {
-            expect(evaluateFor(state, "player", inPlay.playerCards).total).toBeLessThan(21);
+          if (state.phase !== "shop") {
+            // The cards of a finished hand are already in the discard piles.
+            const inPlay = state.phase === "playerTurn" ? state.hand : null;
+            const { playerDeck, dealerDeck } = state;
+            checks["player deck"] = hasExactly(
+              [...playerDeck.drawPile, ...playerDeck.discardPile, ...(inPlay?.playerCards ?? [])],
+              owned,
+            );
+            checks["dealer deck"] = hasExactly(
+              [...dealerDeck.drawPile, ...dealerDeck.discardPile, ...(inPlay?.dealerCards ?? [])],
+              dealerIds,
+            );
+            checks["turn ends at 21"] =
+              !inPlay || evaluateFor(state, "player", inPlay.playerCards).total < 21;
+          }
+          // One `expect` per check would be too slow for this many actions.
+          const failed = Object.keys(checks).filter((name) => !checks[name]);
+          if (failed.length > 0) {
+            throw new Error(`run-${i}, after ${action.type}: wrong ${failed.join(", ")}`);
           }
         },
       });

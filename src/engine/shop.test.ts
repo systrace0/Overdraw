@@ -42,10 +42,10 @@ const SEEDS = Array.from({ length: 100 }, (_, i) => `offers-${i}`);
 describe("prices", () => {
   it("match the design doc", () => {
     expect(JOKER_IDS.map((id) => [JOKERS[id].name, JOKERS[id].price])).toEqual([
-      ["Sicherheitsnetz", 6],
-      ["Glückssieben", 5],
-      ["Volle Pranke", 5],
-      ["Glückssträhne", 5],
+      ["Safety Net", 6],
+      ["Lucky Seven", 5],
+      ["Full Grip", 5],
+      ["Hot Streak", 5],
       ["High Roller", 4],
     ]);
   });

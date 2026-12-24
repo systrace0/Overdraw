@@ -22,7 +22,12 @@ export function Shop() {
   return (
     <>
       <section className="shop" aria-labelledby="shop-title">
-        <h2 id="shop-title">Shop</h2>
+        <div className="shop-head">
+          <h2 id="shop-title">Shop</h2>
+          <p>
+            Du hast <strong data-testid="cash">{formatCash(game.cash)}</strong>
+          </p>
+        </div>
         <p className="next-table">
           Als Nächstes: Tisch {nextTable}, Ziel {getTargetScore(nextTable)}.
           {nextRule && (

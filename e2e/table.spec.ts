@@ -24,7 +24,7 @@ async function expectTable(page: Page, state: GameState) {
   await expectCash(page, state);
   await expect(page.getByTestId("score")).toHaveText(`${state.score} / ${state.targetScore}`);
   await expect(page.getByText(`Übrige Hände: ${state.handsLeft}`)).toBeVisible();
-  await expect(page.getByText(`Übrige Tausche: ${state.swapsLeft}`)).toBeVisible();
+  await expect(page.getByText(`Übrige Swaps: ${state.swapsLeft}`)).toBeVisible();
   const rule = getTableRule(state);
   const ruleBox = page.getByRole("region", { name: "Tischregel" });
   await expect(ruleBox).toHaveCount(rule ? 1 : 0);
@@ -35,7 +35,7 @@ async function expectTable(page: Page, state: GameState) {
   await expectJokers(page, state);
   if (!state.hand) return;
   const { playerCards, dealerCards, outcome } = state.hand;
-  if (outcome?.isLostPush) await expectText(page, "Unentschieden geht an den Dealer");
+  if (outcome?.isLostPush) await expectText(page, "Push geht an den Dealer");
   const faceUp = getVisibleDealerCards(state);
   const hiddenCount = dealerCards.length - faceUp.length;
   await expectCards(page, "Deine Hand", playerCards);
@@ -91,7 +91,7 @@ async function expectCards(page: Page, hand: string, cards: readonly Card[], hid
   }
 }
 
-const TURN_BUTTONS = { hit: "Karte", stand: "Halten", doubleDown: "Verdoppeln" };
+const TURN_BUTTONS = { hit: "Hit", stand: "Stand", doubleDown: "Double Down" };
 
 /** Doubles down on 9 to 11, otherwise hits below 17. */
 function chooseTurn(state: GameState): keyof typeof TURN_BUTTONS {
@@ -108,7 +108,7 @@ async function playTable(page: Page, start: GameState, pressed: Set<string>): Pr
     const type = state.phase === "waitingForDeal" ? "deal" : chooseTurn(state);
     await page
       .getByRole("button", {
-        name: type === "deal" ? "Austeilen" : TURN_BUTTONS[type],
+        name: type === "deal" ? "Deal" : TURN_BUTTONS[type],
         exact: true,
       })
       .click();
@@ -123,7 +123,7 @@ async function playTable(page: Page, start: GameState, pressed: Set<string>): Pr
 async function openPaused(page: Page, seed: string) {
   await page.clock.install({ time: 0 });
   await page.goto(`/?seed=${seed}`);
-  await expect(page.getByRole("button", { name: "Austeilen" })).toBeEnabled();
+  await expect(page.getByRole("button", { name: "Deal" })).toBeEnabled();
   await page.clock.pauseAt(60_000);
 }
 
@@ -239,7 +239,7 @@ async function expectNewRun(page: Page) {
   await expect(page.getByText("Tisch 1 von 3")).toBeVisible();
   await expect(page.getByTestId("score")).toHaveText("0 / 40");
   await expect(page.getByTestId("cash")).toHaveText("4 Euronen");
-  await expect(page.getByRole("button", { name: "Austeilen" })).toBeEnabled();
+  await expect(page.getByRole("button", { name: "Deal" })).toBeEnabled();
 }
 
 test("wins a whole run with jokers, Plain Faces and House Edge", async ({ page }) => {
@@ -294,7 +294,7 @@ test("buys the second offer first, then the first one", async ({ page }) => {
   // The opening natural clears the table, which leaves enough cash for both jokers.
   const seed = "shop-2";
   await page.goto(`/?seed=${seed}`);
-  await page.getByRole("button", { name: "Austeilen" }).click();
+  await page.getByRole("button", { name: "Deal" }).click();
   await page.getByRole("button", { name: "Zum Shop" }).click();
   let state = play(seed, { type: "deal" }, { type: "enterShop" });
   expect(state.jokerOffers).toEqual(["luckySeven", "safetyNet"]);
@@ -320,8 +320,8 @@ test("swaps the chosen card", async ({ page }) => {
   state = advance(state, { type: "swap", cardId: card.id });
 
   await page.goto(`/?seed=${seed}`);
-  await page.getByRole("button", { name: "Austeilen" }).click();
-  await page.getByRole("button", { name: "Tauschen (2)" }).click();
+  await page.getByRole("button", { name: "Deal" }).click();
+  await page.getByRole("button", { name: "Swap (2)" }).click();
   await page.getByRole("button", { name: `${formatCard(card)} tauschen` }).click();
 
   await expectTable(page, state);
@@ -331,7 +331,7 @@ test("a double click on Deal does not press the button that follows", async ({ p
   const state = advance(createInitialState("swap-1"), { type: "deal" });
   await openPaused(page, "swap-1");
   // The turn buttons appear in the same place, so the second click has to hit the position.
-  const box = await page.getByRole("button", { name: "Austeilen" }).boundingBox();
+  const box = await page.getByRole("button", { name: "Deal" }).boundingBox();
   if (!box) throw new Error("Deal is not visible");
   const center = [box.x + box.width / 2, box.y + box.height / 2] as const;
   await page.mouse.click(...center);
@@ -339,28 +339,28 @@ test("a double click on Deal does not press the button that follows", async ({ p
   await page.clock.runFor(200);
   await page.mouse.click(...center);
   await page.clock.runFor(1000);
-  await expect(page.getByRole("button", { name: "Karte", exact: true })).toBeEnabled();
+  await expect(page.getByRole("button", { name: "Hit", exact: true })).toBeEnabled();
   await expectTable(page, state);
 });
 
 test("keyboard focus moves on to the next button", async ({ page }) => {
   await page.goto("/?seed=swap-1");
-  await page.getByRole("button", { name: "Austeilen" }).focus();
+  await page.getByRole("button", { name: "Deal" }).focus();
   await page.keyboard.press("Enter");
-  await expect(page.getByRole("button", { name: "Karte", exact: true })).toBeFocused();
-  await page.getByRole("button", { name: "Halten" }).focus();
+  await expect(page.getByRole("button", { name: "Hit", exact: true })).toBeFocused();
+  await page.getByRole("button", { name: "Stand" }).focus();
   await page.keyboard.press("Enter");
-  await expect(page.getByRole("button", { name: "Austeilen" })).toBeFocused();
+  await expect(page.getByRole("button", { name: "Deal" })).toBeFocused();
 });
 
 test("holding Enter presses a button only once", async ({ page }) => {
   const state = advance(createInitialState("swap-1"), { type: "deal" });
   await openPaused(page, "swap-1");
-  await page.getByRole("button", { name: "Austeilen" }).focus();
+  await page.getByRole("button", { name: "Deal" }).focus();
   // Without an "up" in between, every further "down" counts as a key repeat.
   await page.keyboard.down("Enter");
   await page.clock.runFor(1000);
-  await expect(page.getByRole("button", { name: "Karte", exact: true })).toBeFocused();
+  await expect(page.getByRole("button", { name: "Hit", exact: true })).toBeFocused();
   await page.keyboard.down("Enter");
   await page.clock.runFor(1000);
   await expectTable(page, state);
@@ -372,7 +372,7 @@ test("keyboard focus moves through the shop to the next table", async ({ page })
   await page.goto("/?seed=motion-1");
   const { jokerOffers } = play("motion-1", { type: "deal" }, { type: "enterShop" });
   const [first, second] = jokerOffers.map((id) => id && JOKERS[id].name);
-  await page.getByRole("button", { name: "Austeilen" }).focus();
+  await page.getByRole("button", { name: "Deal" }).focus();
   await page.keyboard.press("Enter");
   await expect(page.getByRole("button", { name: "Zum Shop" })).toBeFocused();
   await page.keyboard.press("Enter");
@@ -386,14 +386,14 @@ test("keyboard focus moves through the shop to the next table", async ({ page })
   await expect(page.getByRole("button", { name: "Pik A für 3 Euronen entfernen" })).toHaveCount(0);
   await page.getByRole("button", { name: "Weiter zu Tisch 2 (Ziel: 75)" }).focus();
   await page.keyboard.press("Enter");
-  await expect(page.getByRole("button", { name: "Austeilen" })).toBeFocused();
+  await expect(page.getByRole("button", { name: "Deal" })).toBeFocused();
 });
 
 test("focus outside the game is left alone", async ({ page }) => {
   await page.goto("/?seed=swap-1");
-  await page.getByRole("button", { name: "Austeilen" }).click();
+  await page.getByRole("button", { name: "Deal" }).click();
   await page.getByText("So wird gespielt").focus();
-  await expect(page.getByRole("button", { name: "Karte", exact: true })).toBeEnabled();
+  await expect(page.getByRole("button", { name: "Hit", exact: true })).toBeEnabled();
   await expect(page.getByText("So wird gespielt")).toBeFocused();
 });
 
@@ -411,8 +411,8 @@ test.describe("with animations", () => {
     expect(finished).toMatchObject({ phase: "waitingForDeal", score: 15 });
     expect(finished.hand?.dealerCards).toHaveLength(3);
     await openPaused(page, seed);
-    const deal = page.getByRole("button", { name: "Austeilen" });
-    const hit = page.getByRole("button", { name: "Karte", exact: true });
+    const deal = page.getByRole("button", { name: "Deal" });
+    const hit = page.getByRole("button", { name: "Hit", exact: true });
     const cards = page.getByRole("group", { name: "Deine Hand" }).getByRole("img");
 
     await deal.click();
@@ -427,7 +427,7 @@ test.describe("with animations", () => {
     await expect(hit).toBeEnabled();
     await expectTable(page, dealt);
 
-    await page.getByRole("button", { name: "Halten" }).click();
+    await page.getByRole("button", { name: "Stand" }).click();
     for (let shownEvents = 1; shownEvents <= 2; shownEvents++) {
       await expect(hit).toBeDisabled();
       await expect(deal).toHaveCount(0);
@@ -446,7 +446,7 @@ test.describe("with animations", () => {
     const cleared = advance(createInitialState(seed), { type: "deal" });
     expect(cleared.phase).toBe("tableCleared");
     await openPaused(page, seed);
-    const deal = page.getByRole("button", { name: "Austeilen" });
+    const deal = page.getByRole("button", { name: "Deal" });
     const title = page.getByRole("heading", { name: "Tisch geschafft" });
 
     await deal.click();
@@ -479,7 +479,7 @@ test.describe("with animations", () => {
     expect(dealt.tableRules[1]).toBe("blindDealer");
     expect(finished.hand?.dealerCards).toHaveLength(3);
     const dealer = page.getByRole("group", { name: "Hand des Dealers" });
-    const joker = page.getByRole("listitem").filter({ hasText: "Glückssieben" });
+    const joker = page.getByRole("listitem").filter({ hasText: "Lucky Seven" });
     // The description contains the same words, so match the whole text.
     const effect = joker.getByText("+3 Mult", { exact: true });
     const press = async (name: string) => {
@@ -488,17 +488,17 @@ test.describe("with animations", () => {
     };
 
     await openPaused(page, seed);
-    await press("Austeilen");
+    await press("Deal");
     await press("Zum Shop");
-    await press("Glückssieben für 5 Euronen kaufen");
+    await press("Lucky Seven für 5 Euronen kaufen");
     await press("Weiter zu Tisch 2");
-    await press("Austeilen");
+    await press("Deal");
     await expectTable(page, dealt);
     await expect(dealer.getByText("Dealer: ?", { exact: true })).toBeVisible();
     const html = await dealer.innerHTML();
     for (const card of dealt.hand?.dealerCards ?? []) expect(html).not.toContain(formatCard(card));
 
-    await page.getByRole("button", { name: "Halten" }).click();
+    await page.getByRole("button", { name: "Stand" }).click();
     // Two cards are revealed one by one, then the dealer draws.
     for (const hiddenCount of [1, 0, 0]) {
       await expect(dealer.getByRole("img", { name: "Verdeckte Karte" })).toHaveCount(hiddenCount);
@@ -509,7 +509,7 @@ test.describe("with animations", () => {
     await expect(effect).toBeVisible();
     await expect(page.getByText("Gewonnen")).toHaveCount(0);
     await page.clock.runFor(EVENT_PAUSE_MS);
-    await expect(page.getByText("12 Chips × 4 (Glückssieben +3) = +48")).toBeVisible();
+    await expect(page.getByText("12 Chips × 4 (Lucky Seven +3) = +48")).toBeVisible();
     await page.clock.runFor(EVENT_PAUSE_MS);
     await expectTable(page, finished);
   });

@@ -272,6 +272,25 @@ body {
   margin: 0.25rem 0 0.75rem;
 }
 
+.shop-head {
+  display: flex;
+  align-items: baseline;
+  justify-content: space-between;
+  margin-bottom: 0.5rem;
+  padding: 0.3rem 0.8rem;
+  background: rgb(0 0 0 / 75%);
+}
+
+.shop .shop-head p {
+  margin: 0;
+}
+
+.shop-head strong {
+  margin-left: 0.4rem;
+  color: #ffb765;
+  font-size: 2rem;
+}
+
 .shop .next-table {
   padding: 0.5rem 0.8rem;
   border: 1px solid #ff5a4d;

@@ -36,7 +36,7 @@ describe("formatScore", () => {
       ],
     };
     expect(formatScore(outcome)).toBe(
-      "22 Chips (Sicherheitsnetz) × 12 (Glückssieben +3, High Roller ×3) = +264",
+      "22 Chips (Safety Net) × 12 (Lucky Seven +3, High Roller ×3) = +264",
     );
   });
 });
@@ -47,7 +47,7 @@ describe("formatScore for mult that does not come from a joker", () => {
   it("names a normal double down after the added mult", () => {
     const outcome = { ...WIN, chips: 20, doubleDownMult: 2, mult: 8, score: 160 };
     expect(formatScore({ ...outcome, jokerTriggers: [SEVEN] })).toBe(
-      "20 Chips × 8 (Glückssieben +3, Verdoppelt ×2) = +160",
+      "20 Chips × 8 (Lucky Seven +3, Double Down ×2) = +160",
     );
   });
 
@@ -55,7 +55,7 @@ describe("formatScore for mult that does not come from a joker", () => {
     const outcome = { ...WIN, isNatural: true, chips: 31, baseMult: 2, mult: 4, score: 124 };
     const streak = { jokerId: "hotStreak", effect: { type: "multAdded", amount: 2 } } as const;
     expect(formatScore({ ...outcome, jokerTriggers: [streak] })).toBe(
-      "31 Chips × 4 (Blackjack 2, Glückssträhne +2) = +124",
+      "31 Chips × 4 (Blackjack 2, Hot Streak +2) = +124",
     );
   });
 });

@@ -38,23 +38,20 @@ export function GameScreen() {
 
       <JokerList />
 
-      <aside className="players">
-        <div className="player">
-          <span>Du</span>
-          {!isInShop && (
+      {/* The shop shows the cash itself, next to what it sells. */}
+      {!isInShop && (
+        <aside className="players">
+          <div className="player">
+            <span>Du</span>
             <strong data-testid="score">
               {view.score} / {game.targetScore}
             </strong>
-          )}
-          <span data-testid="cash">{formatCash(game.cash)}</span>
-          {!isInShop && (
-            <>
-              <span className="player-status">Übrige Hände: {game.handsLeft}</span>
-              <span className="player-status">Übrige Tausche: {game.swapsLeft}</span>
-            </>
-          )}
-        </div>
-      </aside>
+            <span data-testid="cash">{formatCash(game.cash)}</span>
+            <span className="player-status">Übrige Hände: {game.handsLeft}</span>
+            <span className="player-status">Übrige Swaps: {game.swapsLeft}</span>
+          </div>
+        </aside>
+      )}
 
       <ScoringHelp />
       <p className="seed">Seed: {seed}</p>
