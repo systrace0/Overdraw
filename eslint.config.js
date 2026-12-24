@@ -33,6 +33,15 @@ export default defineConfig([
     },
   },
   {
+    files: ["src/art/**"],
+    rules: {
+      "no-restricted-imports": forbidLayers(
+        ["scene", "ui", "store"],
+        "The art only knows the types of the engine.",
+      ),
+    },
+  },
+  {
     files: ["src/engine/**"],
     languageOptions: { globals: {} },
     rules: {
@@ -45,7 +54,7 @@ export default defineConfig([
               message: "The engine is pure TypeScript.",
             },
             {
-              group: ["**/scene/**", "**/ui/**", "**/store/**"],
+              group: ["**/scene/**", "**/ui/**", "**/store/**", "**/art/**"],
               message: "The engine must not import other layers.",
             },
           ],

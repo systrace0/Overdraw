@@ -20,14 +20,22 @@ src/
   engine/    Pure game logic. No React, Three.js, DOM or I/O.
     content/ Jokers and table rules
   store/     Connects the engine to the client
+  art/       Pixel art drawn in code: cards, jokers, lettering, dither
   scene/     3D table, cards, lighting, post-processing
-  ui/        HUD, shop, menus, settings
+  ui/        HUD, shop, help, home screen and pause
 sim/         Bots that play thousands of runs, for the balance report
 e2e/         Playwright tests
 ```
 
 Imports point one way: `ui` and `scene` -> `store` -> `engine`. The engine imports nothing from
-the other folders. ESLint enforces this.
+the other folders. ESLint enforces this. `ui` and `scene` may also use `art`, which only knows the
+types of the engine.
+
+## Interface as pictures
+
+Visible words and objects of the interface are small canvas pictures that are scaled up without
+smoothing. The DOM also describes them in real text, hidden from view, so that screen readers
+and tests can use it. The cards of the 3D scene are described the same way.
 
 ## Engine rules
 
