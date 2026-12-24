@@ -240,6 +240,21 @@ Important moments appear as red text in the main font, in the center of the scre
 Full-screen announcements stay rare, last about a second and can be skipped. There is no fast
 flashing, and reduced motion replaces them with the small version.
 
+## Balance goals
+
+First draft, to be corrected by playtests. `pnpm balance` measures them with two bots: a beginner who
+hits below 17, and an expert who plays the odds. Both buy whatever they can afford.
+
+| Goal | Range |
+|---|---|
+| Runs won by the beginner | 5 to 15 % |
+| Runs won by the expert | 35 to 55 % |
+| First table cleared by the beginner | at least 70 % |
+| Any later table cleared by experts who got there | 60 to 80 % |
+| Gain from owning one joker for the whole run | 5 to 20 points |
+| Runs won with any two jokers from the start | at most 60 % |
+| Every shop service | wins more runs than leaving it out |
+
 ## Playtest notes
 
 **2026-12-24, single table and run without jokers**

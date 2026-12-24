@@ -22,6 +22,7 @@ src/
   store/     Connects the engine to the client
   scene/     3D table, cards, lighting, post-processing
   ui/        HUD, shop, menus, settings
+sim/         Bots that play thousands of runs, for the balance report
 e2e/         Playwright tests
 ```
 
