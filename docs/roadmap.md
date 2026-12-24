@@ -26,9 +26,10 @@ Each milestone ends with a review by the project owner before the next one start
 
 - [x] Half-round blackjack table with lamp lighting
 - [x] Seated camera that can look slightly to the sides
-- [ ] Dummy dealer and floating cards
-- [ ] First card art in pixel and dither style
-- [ ] Large interface in the look of the game, with the same dither: table, shop, win and loss
+- [x] Floating own cards, and a dealer's deck that cards slide off
+- [ ] Dummy dealer
+- [x] First card and joker art in pixel and dither style
+- [x] Interface in the look of the game, with the same dither: table, shop, win and loss
 - [ ] Main pixel font and announcements
 - [x] First version of the dither effect in the style of Buckshot Roulette, with a strength setting
 - [ ] Preview deployment

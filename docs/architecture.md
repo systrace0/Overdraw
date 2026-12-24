@@ -19,14 +19,22 @@ One package with strict boundaries. Split it into workspaces only when a server 
 src/
   engine/    Pure game logic. No React, Three.js, DOM or I/O.
     content/ Jokers and table rules
-  store/     Connects the engine to the client
+  store/     Connects the engine to the client, and keeps the settings of this device
+  art/       Pixel art drawn in code: cards, jokers, lettering, dither
   scene/     3D table, cards, lighting, post-processing
-  ui/        HUD, shop, menus, settings
+  ui/        HUD, shop, help, settings
 e2e/         Playwright tests
 ```
 
 Imports point one way: `ui` and `scene` -> `store` -> `engine`. The engine imports nothing from
-the other folders. ESLint enforces this.
+the other folders. ESLint enforces this. `ui` and `scene` may also use `art`, which only knows the
+types of the engine.
+
+## Interface as pictures
+
+Visible words and objects of the interface are small canvas pictures that are scaled up without
+smoothing. The real text is always next to them in the DOM, hidden from view, so that screen readers
+and tests can use it. The cards of the 3D scene are described the same way.
 
 ## Engine rules
 
