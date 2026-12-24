@@ -13,11 +13,13 @@ const MAX_NOD = 0.08;
 export function SeatCamera({ seat }: { seat: number }) {
   const invalidate = useThree((state) => state.invalidate);
   const wanted = useRef({ turn: 0, nod: 0 });
+  const isOnScene = useRef(false);
   const current = useRef({ turn: 0, nod: 0 });
 
   useEffect(() => {
     // The interface covers the canvas, so listen on the window.
-    function look({ clientX, clientY }: PointerEvent) {
+    function look({ clientX, clientY, target }: PointerEvent) {
+      isOnScene.current = target instanceof HTMLCanvasElement;
       const x = (clientX / window.innerWidth) * 2 - 1;
       const y = (clientY / window.innerHeight) * 2 - 1;
       const isStill = prefersReducedMotion();
@@ -31,7 +33,9 @@ export function SeatCamera({ seat }: { seat: number }) {
     return () => window.removeEventListener("pointermove", look);
   }, [invalidate]);
 
-  useFrame(({ camera }, delta) => {
+  useFrame(({ camera, events }, delta) => {
+    // Cards also move below a pointer that rests.
+    if (isOnScene.current) events.update?.();
     const now = current.current;
     // After a break without frames, delta would be huge.
     const step = Math.min(delta, 0.05);

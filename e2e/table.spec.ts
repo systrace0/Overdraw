@@ -446,6 +446,19 @@ test.describe("with animations", () => {
 
   const EVENT_PAUSE_MS = 380;
 
+  test("one click on the lower edge of a raised card swaps it", async ({ page }) => {
+    await page.goto("/?seed=swap-1");
+    await page.getByRole("button", { name: "Deal" }).click();
+    await page.getByRole("button", { name: "Swap (2)" }).click();
+    const { width, height } = page.viewportSize() ?? { width: 0, height: 0 };
+    await page.mouse.move(width * FIRST_HELD_CARD.x, height * FIRST_HELD_CARD.y);
+    // Time for the scene to load, the camera to turn and the card to rise.
+    await page.waitForTimeout(3000);
+    await page.mouse.down();
+    await page.mouse.up();
+    await expect(page.getByText("Übrige Swaps: 1")).toBeVisible();
+  });
+
   test("blocks controls and hides the result until playback ends", async ({ page }) => {
     // Stand wins against three dealer cards: reveal, draw, bust or compare, result.
     const seed = "motion-0";

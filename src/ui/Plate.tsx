@@ -1,4 +1,4 @@
-import type { ReactNode, Ref } from "react";
+import { useRef, type ReactNode, type Ref } from "react";
 
 interface PlateProps {
   ref?: Ref<HTMLButtonElement>;
@@ -14,6 +14,7 @@ interface PlateProps {
 
 /** A button that looks like a wooden sign. */
 export function Plate({ ref, autoFocus, label, disabled, onClick, onMark, children }: PlateProps) {
+  const isMarkedByFocus = useRef(false);
   return (
     <button
       ref={ref}
@@ -26,8 +27,15 @@ export function Plate({ ref, autoFocus, label, disabled, onClick, onMark, childr
       onPointerEnter={() => onMark?.(true)}
       onPointerLeave={() => onMark?.(false)}
       // After a mouse click the focus is not shown, so it does not mark anything either.
-      onFocus={({ target }) => target.matches(":focus-visible") && onMark?.(true)}
-      onBlur={() => onMark?.(false)}
+      onFocus={({ target }) => {
+        isMarkedByFocus.current = target.matches(":focus-visible");
+        if (isMarkedByFocus.current) onMark?.(true);
+      }}
+      onBlur={() => {
+        // The pointer may already be on something else that it has marked.
+        if (isMarkedByFocus.current) onMark?.(false);
+        isMarkedByFocus.current = false;
+      }}
     >
       {children}
     </button>

@@ -47,7 +47,10 @@ function DealerHand({ seat }: { seat: number }) {
   const angle = SEAT_ANGLES[seat] ?? 0;
   const left = Math.min(0.24 * cards.length, 1.15) + 0.32;
   const visible = cards.filter(({ faceDown }) => !faceDown).map(({ card }) => card);
-  const total = visible.length > 0 ? formatTotal(evaluateFor(game, "dealer", visible)) : "";
+  const total =
+    visible.length > 0
+      ? formatTotal(evaluateFor(game, "dealer", visible), view.outcome !== null)
+      : "";
   const label = [total, visible.length < cards.length ? "?" : ""].filter(Boolean).join("+");
   return (
     <>
@@ -85,7 +88,9 @@ function OwnHand({ seat }: { seat: number }) {
     [seat],
   );
   const cards: readonly Card[] = view.playerCards;
-  const total = formatTotal(evaluateFor(game, "player", cards));
+  // The dealer reveals the hole card as soon as the player's turn is over.
+  const isTurnOver = view.dealerCards.length > 1 && !view.dealerCards.some((c) => c.faceDown);
+  const total = formatTotal(evaluateFor(game, "player", cards), isTurnOver);
   const right =
     ((cards.length - 1) / 2) * getHeldStep(cards.length) + 0.15 + (total.length > 2 ? 0.05 : 0);
   const [x, , z] = polar(angle, 2.92);
@@ -135,8 +140,8 @@ function WithHand({ seat, children }: { seat: number; children: ReactNode }) {
 }
 
 /** An ace that can still count 1 or 11 shows both totals, such as 7/17. */
-function formatTotal({ total, isSoft, isComplete }: HandValue): string {
-  return isSoft && !isComplete ? `${total - 10}/${total}` : `${total}`;
+function formatTotal({ total, isSoft, isComplete }: HandValue, isFinal: boolean): string {
+  return isSoft && !isComplete && !isFinal ? `${total - 10}/${total}` : `${total}`;
 }
 
 const DECK_HEIGHT = 0.154;
