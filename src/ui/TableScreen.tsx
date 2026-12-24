@@ -5,6 +5,7 @@ import { Controls } from "./Controls";
 import { HandView } from "./HandView";
 import { OutcomeText } from "./OutcomeText";
 import { TableEnd } from "./TableEnd";
+import { TableRule } from "./TableRule";
 
 export function TableScreen() {
   const { game, view, act } = useGameStore();
@@ -21,6 +22,7 @@ export function TableScreen() {
 
   return (
     <>
+      <TableRule />
       <section className="hands">
         <HandView
           name="Dealer"

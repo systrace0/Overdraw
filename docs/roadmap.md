@@ -18,8 +18,8 @@ Each milestone ends with a review by the project owner before the next one start
 - [x] Seeded randomness, decks and hand evaluation
 - [x] Hand flow: hit, stand, double down, swap, dealer turn
 - [x] Scoring, tables, run progression and shop with card removal
-- [ ] The 5 jokers and the 3 table rules of the slice
-- [ ] Main shop with joker offers and one respin per visit
+- [x] The 5 jokers and the 3 table rules of the slice
+- [x] Main shop with joker offers and one respin per visit
 - [ ] Simulation script with a simple bot, to check target scores
 
 ## M3: Playable vertical slice

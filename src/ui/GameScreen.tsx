@@ -2,6 +2,7 @@ import { useRef } from "react";
 import { TABLE_COUNT } from "../engine/state";
 import { useGameStore } from "../store/gameStore";
 import { formatCash } from "./format";
+import { JokerList } from "./JokerList";
 import { ScoringHelp } from "./ScoringHelp";
 import { Shop } from "./Shop";
 import { TableScreen } from "./TableScreen";
@@ -34,6 +35,8 @@ export function GameScreen() {
       >
         {isInShop ? <Shop /> : <TableScreen />}
       </div>
+
+      <JokerList />
 
       <aside className="players">
         <div className="player">
