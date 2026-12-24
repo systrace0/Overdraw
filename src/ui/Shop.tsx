@@ -1,6 +1,7 @@
 import { useState } from "react";
-import { getActionError, MIN_DECK_SIZE, REMOVAL_PRICE, type ActionError } from "../engine/actions";
+import { getActionError, type ActionError } from "../engine/actions";
 import { sortCards, SUITS } from "../engine/cards";
+import { MIN_DECK_SIZE, REMOVAL_PRICE } from "../engine/shop";
 import { getTargetScore } from "../engine/state";
 import { useGameStore } from "../store/gameStore";
 import { CardView } from "./CardView";

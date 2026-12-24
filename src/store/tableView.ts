@@ -1,6 +1,6 @@
 import type { Action, GameEvent, Payout } from "../engine/actions";
 import type { Card } from "../engine/cards";
-import type { HandOutcome } from "../engine/state";
+import type { HandOutcome, JokerTrigger } from "../engine/state";
 
 /** What is on the table right now. It follows the engine state event by event. */
 export interface TableView {
@@ -8,6 +8,8 @@ export interface TableView {
   readonly dealerCards: readonly { readonly card: Card; readonly faceDown: boolean }[];
   /** Whether the player went over the limit in this hand. */
   readonly isBust: boolean;
+  /** The jokers that did something in this hand. */
+  readonly jokerTriggers: readonly JokerTrigger[];
   readonly outcome: HandOutcome | null;
   readonly score: number;
   /** What the table paid. Null until it is cleared. */
@@ -18,6 +20,7 @@ export const EMPTY_TABLE: TableView = {
   playerCards: [],
   dealerCards: [],
   isBust: false,
+  jokerTriggers: [],
   outcome: null,
   score: 0,
   payout: null,
@@ -45,7 +48,16 @@ export function applyEvent(view: TableView, event: GameEvent): TableView {
         ),
       };
     case "holeCardRevealed":
-      return { ...view, dealerCards: view.dealerCards.map((c) => ({ ...c, faceDown: false })) };
+      return {
+        ...view,
+        dealerCards: view.dealerCards.map((dealt) =>
+          dealt.card.id === event.card.id ? { ...dealt, faceDown: false } : dealt,
+        ),
+      };
+    case "jokerTriggered": {
+      const { jokerId, effect } = event;
+      return { ...view, jokerTriggers: [...view.jokerTriggers, { jokerId, effect }] };
+    }
     case "handFinished":
       return { ...view, outcome: event.outcome, score: view.score + event.outcome.score };
     case "bust":
@@ -58,6 +70,8 @@ export function applyEvent(view: TableView, event: GameEvent): TableView {
     case "runWon":
     case "runLost":
     case "shopEntered":
+    case "jokerBought":
+    case "shopRespun":
     case "cardRemoved":
       return view;
   }
@@ -65,5 +79,11 @@ export function applyEvent(view: TableView, event: GameEvent): TableView {
 
 /** Whether an event changes what the player sees, and so deserves a pause. */
 export function isVisible(event: GameEvent): boolean {
-  return ["cardDealt", "cardSwapped", "holeCardRevealed", "handFinished"].includes(event.type);
+  return [
+    "cardDealt",
+    "cardSwapped",
+    "holeCardRevealed",
+    "jokerTriggered",
+    "handFinished",
+  ].includes(event.type);
 }

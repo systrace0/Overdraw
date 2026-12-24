@@ -1,9 +1,9 @@
 import { expect, test, type Locator, type Page } from "@playwright/test";
 import { applyAction, type Action } from "../src/engine/actions";
 import { createPlayerStartingCards, type Card } from "../src/engine/cards";
-import { evaluateHand } from "../src/engine/hand";
+import { evaluateFor, getVisibleDealerCards } from "../src/engine/rules";
 import { formatCard, formatCash } from "../src/ui/format";
-import { createInitialState, getVisibleDealerCards, type GameState } from "../src/engine/state";
+import { createInitialState, type GameState, type Participant } from "../src/engine/state";
 
 function advance(state: GameState, action: Action): GameState {
   const result = applyAction(state, action);
@@ -20,18 +20,23 @@ async function expectTable(page: Page, state: GameState) {
   await expect(page.getByText(`Übrige Tausche: ${state.swapsLeft}`)).toBeVisible();
   if (!state.hand) return;
   const { playerCards, dealerCards } = state.hand;
-  const faceUp = getVisibleDealerCards(state.hand);
+  const faceUp = getVisibleDealerCards(state);
   const hiddenCount = dealerCards.length - faceUp.length;
   await expectCards(page, "Deine Hand", playerCards);
   await expectCards(page, "Hand des Dealers", faceUp, hiddenCount);
-  await expectTotal(page, "Du", playerCards, "");
-  await expectTotal(page, "Dealer", faceUp, hiddenCount > 0 ? " + ?" : "");
+  const dealerTotal = faceUp.length > 0 ? describeTotal(state, "dealer", faceUp) : "";
+  const hidden = hiddenCount > 0 ? "?" : "";
+  await expectText(page, `Du: ${describeTotal(state, "player", playerCards)}`);
+  await expectText(page, `Dealer: ${[dealerTotal, hidden].filter(Boolean).join(" + ")}`);
 }
 
-async function expectTotal(page: Page, name: string, cards: readonly Card[], ending: string) {
-  const { total, isSoft } = evaluateHand(cards);
-  const soft = isSoft && total < 21 ? " (Ass als 11)" : "";
-  await expect(page.getByText(`${name}: ${total}${soft}${ending}`, { exact: true })).toBeVisible();
+function describeTotal(state: GameState, who: Participant, cards: readonly Card[]) {
+  const { total, isSoft } = evaluateFor(state, who, cards);
+  return isSoft && total < 21 ? `${total} (Ass als 11)` : `${total}`;
+}
+
+async function expectText(page: Page, text: string) {
+  await expect(page.getByText(text, { exact: true })).toBeVisible();
 }
 
 async function expectCash(page: Page, { cash }: GameState) {
@@ -55,7 +60,7 @@ const TURN_BUTTONS = { hit: "Karte", stand: "Halten", doubleDown: "Verdoppeln" }
 /** Doubles down on 9 to 11, otherwise hits below 17. */
 function chooseTurn(state: GameState): keyof typeof TURN_BUTTONS {
   const cards = state.hand?.playerCards ?? [];
-  const { total } = evaluateHand(cards);
+  const { total } = evaluateFor(state, "player", cards);
   if (total >= 17) return "stand";
   return cards.length === 2 && total >= 9 && total <= 11 ? "doubleDown" : "hit";
 }

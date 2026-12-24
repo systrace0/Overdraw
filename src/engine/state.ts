@@ -1,8 +1,12 @@
 import { createDealerCards, createPlayerStartingCards, type Card } from "./cards";
+import type { JokerId } from "./content/jokers";
+import { BOSS_RULE_IDS, NORMAL_RULE_IDS, type TableRuleId } from "./content/tableRules";
 import { createShuffledDeck, type DeckState } from "./deck";
-import { createRandomStreams, type RandomStreams } from "./random";
+import { createRandomStreams, randomInt, type RandomState, type RandomStreams } from "./random";
 
 const TARGET_SCORES = [40, 75, 130];
+/** The rules each table can have. An empty list means that it has none. */
+const TABLE_RULE_POOLS: readonly (readonly TableRuleId[])[] = [[], NORMAL_RULE_IDS, BOSS_RULE_IDS];
 export const TABLE_COUNT = TARGET_SCORES.length;
 const STARTING_CASH = 4;
 const HANDS_PER_TABLE = 5;
@@ -22,19 +26,35 @@ export type Phase =
 
 export type HandResult = "win" | "push" | "loss";
 
+/** What a joker did in a hand. */
+export type JokerEffect =
+  | { readonly type: "bustPrevented" }
+  | { readonly type: "multAdded"; readonly amount: number }
+  /** The joker replaced the mult of a double down with this one. */
+  | { readonly type: "doubleDownMult"; readonly mult: number };
+
+export interface JokerTrigger {
+  readonly jokerId: JokerId;
+  readonly effect: JokerEffect;
+}
+
 export interface HandOutcome {
   readonly result: HandResult;
+  /** Whether this would be a push, but the table rule makes it a loss. */
+  readonly isLostPush: boolean;
   /** Whether the player had a natural blackjack. Never true after a swap. */
   readonly isNatural: boolean;
   readonly chips: number;
   readonly mult: number;
   /** `chips x mult`, rounded down. */
   readonly score: number;
+  /** The jokers that helped with this score, in the order in which they count. */
+  readonly jokerTriggers: readonly JokerTrigger[];
 }
 
 export interface HandState {
   readonly playerCards: readonly Card[];
-  /** The second card is the hole card. It is face down until the hand has an outcome. */
+  /** `getVisibleDealerCards` tells which of them are face up. */
   readonly dealerCards: readonly Card[];
   readonly isDoubled: boolean;
   /** A hand with a swap never counts as a natural. */
@@ -55,6 +75,14 @@ export interface GameState {
    * next table starts, the piles still hold a card that was removed in the shop.
    */
   readonly ownedCards: readonly Card[];
+  /** The jokers the player owns, in the order of purchase. */
+  readonly jokers: readonly JokerId[];
+  /** One entry per table, fixed when the run is created. Null means no rule. */
+  readonly tableRules: readonly (TableRuleId | null)[];
+  /** The joker slots of the current shop visit. Null marks a slot that was bought empty. */
+  readonly jokerOffers: readonly (JokerId | null)[];
+  /** Whether the respin of the current shop visit is used up. */
+  readonly hasRespun: boolean;
   /** Whether the card removal of the current shop visit is used up. */
   readonly hasRemovedCard: boolean;
   readonly targetScore: number;
@@ -62,6 +90,8 @@ export interface GameState {
   /** Hands that have not been dealt yet. */
   readonly handsLeft: number;
   readonly swapsLeft: number;
+  /** Wins in a row at this table, up to the last finished hand. */
+  readonly winStreak: number;
   /**
    * The current hand, or null before the first deal. A finished hand stays here for display until
    * the next deal or table, although its cards are already in the discard piles.
@@ -73,17 +103,35 @@ export interface GameState {
 }
 
 export function createInitialState(seed: string): GameState {
+  const random = createRandomStreams(seed);
+  const rules = drawTableRules(random.tableRules);
   return createTable(1, {
     cash: STARTING_CASH,
     ownedCards: createPlayerStartingCards(),
-    random: createRandomStreams(seed),
+    jokers: [],
+    tableRules: rules.tableRules,
+    random: { ...random, tableRules: rules.random },
   });
 }
+
+function drawTableRules(start: RandomState) {
+  let random = start;
+  const tableRules = TABLE_RULE_POOLS.map((pool): TableRuleId | null => {
+    if (pool.length === 0) return null;
+    const roll = randomInt(random, pool.length);
+    random = roll.random;
+    return pool[roll.value] ?? null;
+  });
+  return { tableRules, random };
+}
+
+/** What the player takes from one table to the next. */
+type CarriedOver = Pick<GameState, "cash" | "ownedCards" | "jokers" | "tableRules" | "random">;
 
 /** Sets up a table before its first deal, with both decks complete and freshly shuffled. */
 export function createTable(
   tableNumber: number,
-  { cash, ownedCards, random }: Pick<GameState, "cash" | "ownedCards" | "random">,
+  { cash, ownedCards, jokers, tableRules, random }: CarriedOver,
 ): GameState {
   const player = createShuffledDeck(ownedCards, random.playerDeck);
   const dealer = createShuffledDeck(createDealerCards(), random.dealerDeck);
@@ -92,11 +140,16 @@ export function createTable(
     tableNumber,
     cash,
     ownedCards,
+    jokers,
+    tableRules,
+    jokerOffers: [],
+    hasRespun: false,
     hasRemovedCard: false,
     targetScore: getTargetScore(tableNumber),
     score: 0,
     handsLeft: HANDS_PER_TABLE,
     swapsLeft: SWAPS_PER_TABLE,
+    winStreak: 0,
     hand: null,
     playerDeck: player.deck,
     dealerDeck: dealer.deck,
@@ -108,9 +161,4 @@ export function getTargetScore(tableNumber: number): number {
   const target = TARGET_SCORES[tableNumber - 1];
   if (target === undefined) throw new RangeError(`There is no table ${tableNumber}`);
   return target;
-}
-
-/** The dealer cards that are face up. The UI must not show or count any others. */
-export function getVisibleDealerCards(hand: HandState): readonly Card[] {
-  return hand.outcome ? hand.dealerCards : hand.dealerCards.slice(0, 1);
 }
