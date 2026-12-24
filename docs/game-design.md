@@ -170,9 +170,12 @@ It can be used once per shop visit and cannot be undone.
   comfortable for long sessions.
 - **Not low-poly:** smooth geometry and proper lighting. The retro feel comes from
   post-processing, not from crude models. No vertex wobble or texture warping.
-- **Readability wins:** dithering applies to the 3D scene only. UI text stays crisp. Card ranks
-  and suits must be readable at a glance; if an effect harms that, reduce the effect.
-- **Settings:** dither strength (including off) and reduced motion.
+- **One look for everything:** the big pixels and the dither apply to the whole game, so also to
+  cards, text and buttons. Nothing looks like a web page on top of a 3D scene.
+- **Readability wins:** card ranks, suits and numbers must be readable at a glance. Make them larger
+  before reducing the effect.
+- **Settings:** none so far. The dither has one fixed strength that the owner chose. Reduced motion
+  follows the setting of the operating system and also keeps the camera still.
 - All names, art, audio and text are original. Balatro inspires the structure only.
 
 ### Style reference: Buckshot Roulette
@@ -199,31 +202,56 @@ instead of weapons, and cards that are always easy to read.
 The reference is an old saloon blackjack table, seen from behind the player's seat.
 
 - Half-round table: the dealer on the straight side, 4 seats along the curve
-- Worn dark red felt, a wooden rim, and curved lettering printed on the felt
+- Worn dark red felt, a wooden rim, and curved lettering in English printed on the felt
 - A marked circle in front of each seat, chip stacks and a wooden chip tray
 - A dealer who stays partly in shadow, so that hands and cards draw the attention
-- Solo play uses one seat. The other three stay empty until multiplayer.
+- Solo play uses one seat, the second from the left. The other three stay empty until multiplayer.
 
 ### Camera, characters and cards
 
 - **Camera:** seen from the player's seat and pointed at the cards. The player can look a little to
-  the sides, toward the other seats, but cannot turn around.
-- **Cards** float in the air in front of their owner. Characters never have to hold them, so no
-  hand animation is needed.
+  the sides, toward the other seats, but cannot turn around. The view follows the pointer: hardly
+  near the center and over the interface, and fully only at the left and right edge, halfway up.
+- **Own cards** float at the bottom of the screen, as if the player sat at the table and held them,
+  but without visible hands or arms. They move a tiny bit up and down and tilt a little, just enough
+  not to look static. They follow the view when the player looks at the interface, but only up to a
+  limit. Whoever looks further away leaves them behind at the table until they turn back. With
+  reduced motion they stay still.
+- **Dealer's cards** come from a deck next to the dealer. They slide off the deck and then lie flat
+  on the table, turned to the player. The player's own deck lies next to their seat.
 - **Characters:** the dealer and the players start as simple dummies that are easy to replace. The
   owner may make the final models in Blender.
 - **Card art:** pixel art with dither. Not a copy of a classic poker deck, but a mix of familiar
-  and custom cards. Ranks and suits stay readable.
+  and custom cards. Ranks and suits stay readable. Every rank has its own picture that goes with the
+  number: 2 daggers, 3 candles, a moth with 4 wings, a hand with 5 fingers, a cylinder with 6
+  chambers, a star with 7 points, a snake shaped like an 8, a cat with 9 lives, 10 coins, a jester, a
+  masked queen and a dead king. The ace shows its suit with an eye. The dealer's cards lie flat and
+  far away, so they only show a large rank and the suit.
+
+### Home screen and pause
+
+- **Home screen:** the title Overdraw and one button, "Deal". Behind it are the empty table and a few
+  random floating cards, dimmed and slightly out of focus, so that the menu gets the attention.
+- **Pause:** Escape or the button at the top right opens it over the game, which is dimmed and out of
+  focus in the same way. Cards that are being dealt wait until it is closed. "Weitermachen" or Escape closes it.
+- **Leaving:** "Spiel verlassen" asks "Bist du sicher?" first, because the run is lost. It then leads
+  to the home screen.
 
 ### Interface
 
-- **Player list, bottom left:** one row per player with the name, the main value and a short
-  status such as "Thinking...". No portraits. Solo shows a single row. Which value matters most
-  is decided once the game is playable.
+- **Part of the game world:** the interface has its own character. Show things as objects where
+  possible, such as cards, chips, coins and signs, instead of lines of plain text.
+- **Small and at the edges:** the table fills the screen, not the interface.
+- **Score, bottom left:** a wooden counter with glowing digits, and the target below it.
+- **Player list, for multiplayer:** one row per player with the name, the main value and a short
+  status such as "Thinking...". No portraits. Which value matters most is decided then.
 - **Hands and swaps left** have to be clear at a glance. The first playtest found the plain text
   hard to follow, so show them as symbols, such as a row of small cards that gets used up.
-- **Cash in the shop** is large and close to the offers, not in the player list.
-- **Prompts:** one short line at the bottom center says what the player can do now.
+- **Cash in the shop** is large and close to the offers.
+- **Actions and prompt, bottom right:** signs to click, and one short line above them that says what
+  the player can do now. A card to swap can be clicked in the hand or next to the signs.
+- **Totals** stand next to the cards. An ace that can still count 1 or 11 shows both, such as 7/17.
+- **Table rule:** a red neon sign at the top.
 - **Main font:** a slanted, chunky pixel serif with a hard shadow, like the text of a 90s PC or
   console game. It needs a license that allows use on the web. If it is hard to read in small
   sizes, use an upright pixel font from the same style there.

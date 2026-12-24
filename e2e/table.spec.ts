@@ -20,7 +20,7 @@ function play(seed: string, ...actions: Action[]): GameState {
 
 /** Compares everything the player sees at a table with the engine. */
 async function expectTable(page: Page, state: GameState) {
-  await expect(page.getByText(`Tisch ${state.tableNumber} von 3`)).toBeVisible();
+  await expect(page.getByText(`Tisch ${state.tableNumber} von 3`, { exact: true })).toBeVisible();
   await expectCash(page, state);
   await expect(page.getByTestId("score")).toHaveText(`${state.score} / ${state.targetScore}`);
   await expect(page.getByText(`Übrige Hände: ${state.handsLeft}`)).toBeVisible();
@@ -269,7 +269,7 @@ test("wins a whole run with jokers, Plain Faces and House Edge", async ({ page }
   await expectPayout(page, state);
   await expect(page.getByRole("button", { name: "Zum Shop" })).toHaveCount(0);
   await expectNewRun(page);
-  await expect(page.getByText("Deine Joker")).toHaveCount(0);
+  await expect(page.getByRole("complementary", { name: "Deine Joker" })).toHaveCount(0);
 });
 
 test("loses a run at the second table with Blind Dealer", async ({ page }) => {
@@ -312,27 +312,62 @@ test("buys the second offer first, then the first one", async ({ page }) => {
   await expect(page.getByText("Dir fehlt 1 Eurone.")).toBeVisible();
 
   // In a low window the shop scrolls, but the cash has to stay in view.
-  await page.setViewportSize({ width: 1366, height: 600 });
+  await page.setViewportSize({ width: 1366, height: 240 });
   await page.getByRole("region", { name: "Shop" }).evaluate((shop) => {
     shop.scrollTop = shop.scrollHeight;
     if (shop.scrollTop === 0) throw new Error("The shop does not scroll at this size");
   });
-  await expect(page.getByTestId("cash")).toBeInViewport({ ratio: 1 });
+  await expect(page.locator(".shop .cash")).toBeInViewport({ ratio: 1 });
 });
 
-test("swaps the chosen card", async ({ page }) => {
-  const seed = "swap-1";
-  let state = advance(createInitialState(seed), { type: "deal" });
-  const card = state.hand?.playerCards[0];
-  if (state.phase !== "playerTurn" || !card) throw new Error("Pick a seed without an opening 21");
-  state = advance(state, { type: "swap", cardId: card.id });
+/** The lower edge of the left one of two held cards, as a share of the window. */
+const FIRST_HELD_CARD = { x: 0.455, y: 0.955 };
 
-  await page.goto(`/?seed=${seed}`);
+for (const place of ["with a button", "in the hand"]) {
+  test(`swaps the card chosen ${place}`, async ({ page }) => {
+    const seed = "swap-1";
+    let state = advance(createInitialState(seed), { type: "deal" });
+    const card = state.hand?.playerCards[0];
+    if (state.phase !== "playerTurn" || !card) throw new Error("Pick a seed without an opening 21");
+    state = advance(state, { type: "swap", cardId: card.id });
+
+    await page.goto(`/?seed=${seed}`);
+    await page.getByRole("button", { name: "Deal" }).click();
+    await page.getByRole("button", { name: "Swap (2)" }).click();
+    const button = page.getByRole("button", { name: `${formatCard(card)} tauschen` });
+    if (place === "in the hand") {
+      await expect(button).toBeVisible();
+      const { width, height } = page.viewportSize() ?? { width: 0, height: 0 };
+      const position = [width * FIRST_HELD_CARD.x, height * FIRST_HELD_CARD.y] as const;
+      // The scene loads later than the buttons, so try until it reacts.
+      await expect(async () => {
+        await page.mouse.move(...position);
+        // The card rises below the pointer and still has to be under it.
+        await page.waitForTimeout(300);
+        await page.mouse.click(...position);
+        await expect(button).toHaveCount(0, { timeout: 500 });
+      }).toPass();
+    } else {
+      await button.click();
+    }
+
+    await expectTable(page, state);
+  });
+}
+
+test("a swap works with the keyboard and keeps the focus", async ({ page }) => {
+  await page.goto("/?seed=swap-1");
   await page.getByRole("button", { name: "Deal" }).click();
-  await page.getByRole("button", { name: "Swap (2)" }).click();
-  await page.getByRole("button", { name: `${formatCard(card)} tauschen` }).click();
-
-  await expectTable(page, state);
+  const swap = page.getByRole("button", { name: "Swap (2)" });
+  const firstCard = page.getByRole("button", { name: /tauschen$/ }).first();
+  await swap.press("Enter");
+  await expect(firstCard).toBeFocused();
+  await page.getByRole("button", { name: "Abbrechen" }).press("Enter");
+  await expect(swap).toBeFocused();
+  await swap.press("Enter");
+  await firstCard.press("Enter");
+  await expect(page.getByText("Übrige Swaps: 1")).toBeVisible();
+  await expect(page.getByRole("button", { name: "Hit", exact: true })).toBeFocused();
 });
 
 test("a double click on Deal does not press the button that follows", async ({ page }) => {
@@ -400,16 +435,31 @@ test("keyboard focus moves through the shop to the next table", async ({ page })
 test("focus outside the game is left alone", async ({ page }) => {
   await page.goto("/?seed=swap-1");
   await page.getByRole("button", { name: "Deal" }).click();
-  await page.getByText("So wird gespielt").focus();
+  await page.locator("summary").focus();
   await expect(page.getByRole("button", { name: "Hit", exact: true })).toBeEnabled();
-  await expect(page.getByText("So wird gespielt")).toBeFocused();
+  await expect(page.locator("summary")).toBeFocused();
 });
 
 // The clock is paused, so each step shows one moment of the playback.
 test.describe("with animations", () => {
   test.use({ contextOptions: { reducedMotion: "no-preference" } });
+  // CI draws every animated picture without a GPU, which takes long.
+  test.describe.configure({ timeout: 90_000 });
 
   const EVENT_PAUSE_MS = 380;
+
+  test("one click on the lower edge of a raised card swaps it", async ({ page }) => {
+    await page.goto("/?seed=swap-1");
+    await page.getByRole("button", { name: "Deal" }).click();
+    await page.getByRole("button", { name: "Swap (2)" }).click();
+    const { width, height } = page.viewportSize() ?? { width: 0, height: 0 };
+    await page.mouse.move(width * FIRST_HELD_CARD.x, height * FIRST_HELD_CARD.y);
+    // Time for the scene to load, the camera to turn and the card to rise.
+    await page.waitForTimeout(3000);
+    await page.mouse.down();
+    await page.mouse.up();
+    await expect(page.getByText("Übrige Swaps: 1")).toBeVisible();
+  });
 
   test("blocks controls and hides the result until playback ends", async ({ page }) => {
     // Stand wins against three dealer cards: reveal, draw, bust or compare, result.
@@ -490,17 +540,18 @@ test.describe("with animations", () => {
     const joker = page.getByRole("listitem").filter({ hasText: "Lucky Seven" });
     // The description contains the same words, so match the whole text.
     const effect = joker.getByText("+3 Mult", { exact: true });
-    const press = async (name: string) => {
+    // Software rendering is slow, so let no more time pass than the events need.
+    const press = async (name: string, eventCount: number) => {
       await page.getByRole("button", { name }).click();
-      await page.clock.runFor(10 * EVENT_PAUSE_MS);
+      await page.clock.runFor(eventCount * EVENT_PAUSE_MS);
     };
 
     await openPaused(page, seed);
-    await press("Deal");
-    await press("Zum Shop");
-    await press("Lucky Seven für 5 Euronen kaufen");
-    await press("Weiter zu Tisch 2");
-    await press("Deal");
+    await press("Deal", 7);
+    await press("Zum Shop", 1);
+    await press("Lucky Seven für 5 Euronen kaufen", 1);
+    await press("Weiter zu Tisch 2", 1);
+    await press("Deal", 4);
     await expectTable(page, dealt);
     await expect(dealer.getByText("Dealer: ?", { exact: true })).toBeVisible();
     const html = await dealer.innerHTML();

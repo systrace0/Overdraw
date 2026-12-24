@@ -9,8 +9,8 @@ const TARGET_SCORES = [40, 75, 130];
 const TABLE_RULE_POOLS: readonly (readonly TableRuleId[])[] = [[], NORMAL_RULE_IDS, BOSS_RULE_IDS];
 export const TABLE_COUNT = TARGET_SCORES.length;
 const STARTING_CASH = 4;
-const HANDS_PER_TABLE = 5;
-const SWAPS_PER_TABLE = 2;
+export const HANDS_PER_TABLE = 5;
+export const SWAPS_PER_TABLE = 2;
 
 export type Participant = "player" | "dealer";
 
