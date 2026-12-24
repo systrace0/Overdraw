@@ -310,6 +310,14 @@ test("buys the second offer first, then the first one", async ({ page }) => {
 
   await expect(page.getByRole("button", { name: "Neue Joker für 2 Euronen" })).toBeDisabled();
   await expect(page.getByText("Dir fehlt 1 Eurone.")).toBeVisible();
+
+  // In a low window the shop scrolls, but the cash has to stay in view.
+  await page.setViewportSize({ width: 1366, height: 600 });
+  await page.getByRole("region", { name: "Shop" }).evaluate((shop) => {
+    shop.scrollTop = shop.scrollHeight;
+    if (shop.scrollTop === 0) throw new Error("The shop does not scroll at this size");
+  });
+  await expect(page.getByTestId("cash")).toBeInViewport({ ratio: 1 });
 });
 
 test("swaps the chosen card", async ({ page }) => {

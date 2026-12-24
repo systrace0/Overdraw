@@ -28,7 +28,7 @@ export const JOKERS: Readonly<Record<JokerId, JokerDefinition>> = {
   safetyNet: {
     name: "Safety Net",
     description:
-      "Du bist erst ab 24 bust. Gegen den Dealer zählen 22 und 23 als 21, aber ohne die +10 Chips.",
+      "Du bist erst ab 24 bust. 22 und 23 zählen gegen den Dealer als 21, bringen aber 22 und 23 Chips.",
     price: 6,
     bustLimit: 23,
   },

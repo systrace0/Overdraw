@@ -273,12 +273,16 @@ body {
 }
 
 .shop-head {
+  /* The cash stays visible while the deck below is scrolled. */
+  position: sticky;
+  top: 0;
+  z-index: 1;
   display: flex;
   align-items: baseline;
   justify-content: space-between;
   margin-bottom: 0.5rem;
   padding: 0.3rem 0.8rem;
-  background: rgb(0 0 0 / 75%);
+  background: rgb(0 0 0 / 92%);
 }
 
 .shop .shop-head p {
