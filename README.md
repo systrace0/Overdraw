@@ -3,7 +3,18 @@
 A blackjack roguelike for the browser: bend the rules of every table with jokers and a deck you
 shape yourself.
 
-**Status:** early planning. There is nothing to play yet.
+**Status:** early development. There is a placeholder scene, but nothing to play yet.
+
+## Run it locally
+
+Needs Node.js 22.13 or newer and pnpm.
+
+```sh
+pnpm install
+pnpm dev
+```
+
+## Documentation
 
 - [Game design](docs/game-design.md)
 - [Architecture](docs/architecture.md)

@@ -36,14 +36,15 @@ requests. The owner may chat in German; answer them in the language they use.
 
 ## Commands
 
-Available once the M1 scaffold is merged:
+Needs Node.js 22.13 or newer and pnpm. Run `pnpm install` first.
 
 | Command | Purpose |
 |---|---|
 | `pnpm dev` | Start the game locally |
-| `pnpm check` | Lint, typecheck, unit tests and build |
+| `pnpm check` | Formatting, lint, typecheck, unit tests and build, all in parallel |
+| `pnpm format` | Format all files |
 | `pnpm test` | Unit tests |
-| `pnpm test:e2e` | Playwright tests |
+| `pnpm test:e2e` | Playwright tests against a production build. Run `pnpm exec playwright install chromium` once before |
 
 ## Definition of done
 
