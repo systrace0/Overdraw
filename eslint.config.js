@@ -20,6 +20,10 @@ export default defineConfig([
     languageOptions: { globals: globals.browser },
   },
   {
+    files: ["sim/**"],
+    languageOptions: { globals: globals.node },
+  },
+  {
     files: ["src/store/**"],
     rules: {
       "no-restricted-imports": forbidLayers(

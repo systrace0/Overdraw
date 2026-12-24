@@ -17,6 +17,7 @@
     "typecheck": "tsc -b",
     "test": "vitest run",
     "test:e2e": "playwright test",
+    "balance": "node sim/run.js",
     "check": "pnpm run \"/^(format:check|lint|typecheck|test|build)$/\""
   },
   "dependencies": {

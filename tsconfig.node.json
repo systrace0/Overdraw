@@ -1,7 +1,7 @@
 {
   "compilerOptions": {
     "target": "ES2023",
-    "lib": ["ES2023", "DOM"],
+    "lib": ["ES2024", "DOM"],
     "module": "ESNext",
     "moduleResolution": "bundler",
     "types": ["node"],
@@ -14,5 +14,5 @@
     "noEmit": true,
     "tsBuildInfoFile": "./node_modules/.cache/tsc/node.tsbuildinfo"
   },
-  "include": ["*.config.ts", "e2e"]
+  "include": ["*.config.ts", "e2e", "sim"]
 }
