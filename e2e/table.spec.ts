@@ -237,7 +237,7 @@ async function visitShop(page: Page, cleared: GameState, rank: string): Promise<
 async function expectNewRun(page: Page) {
   await page.getByRole("button", { name: "Neuer Run" }).click();
   await expect(page.getByText("Tisch 1 von 3")).toBeVisible();
-  await expect(page.getByTestId("score")).toHaveText("0 / 40");
+  await expect(page.getByTestId("score")).toHaveText("0 / 35");
   await expect(page.getByTestId("cash")).toHaveText("4 Euronen");
   await expect(page.getByRole("button", { name: "Deal" })).toBeEnabled();
 }
@@ -439,10 +439,10 @@ test.describe("with animations", () => {
     for (let shownEvents = 1; shownEvents <= 2; shownEvents++) {
       await expect(hit).toBeDisabled();
       await expect(deal).toHaveCount(0);
-      await expect(page.getByTestId("score")).toHaveText("0 / 40");
+      await expect(page.getByTestId("score")).toHaveText("0 / 35");
       await page.clock.runFor(EVENT_PAUSE_MS);
     }
-    await expect(page.getByTestId("score")).toHaveText("15 / 40");
+    await expect(page.getByTestId("score")).toHaveText("15 / 35");
     await expect(hit).toBeDisabled();
     await page.clock.runFor(EVENT_PAUSE_MS);
     await expect(deal).toBeEnabled();
@@ -462,10 +462,10 @@ test.describe("with animations", () => {
     for (let shownEvents = 1; shownEvents <= 5; shownEvents++) {
       await expect(deal).toBeDisabled();
       await expect(title).toHaveCount(0);
-      await expect(page.getByTestId("score")).toHaveText("0 / 40");
+      await expect(page.getByTestId("score")).toHaveText("0 / 35");
       await page.clock.runFor(EVENT_PAUSE_MS);
     }
-    await expect(page.getByTestId("score")).toHaveText("62 / 40");
+    await expect(page.getByTestId("score")).toHaveText("62 / 35");
     await page.clock.runFor(EVENT_PAUSE_MS);
     await expect(title).toBeVisible();
     await expectTable(page, cleared);

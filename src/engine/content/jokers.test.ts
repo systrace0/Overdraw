@@ -145,14 +145,14 @@ describe("Lucky Seven", () => {
 
 describe("Full Grip", () => {
   it.each<{ player: Rank[]; mult: number; score: number }>([
-    { player: ["2", "3", "4", "10"], mult: 1, score: 19 },
-    { player: ["2", "3", "4", "5", "6"], mult: 6, score: 20 * 6 },
-    { player: ["2", "3", "4", "2", "3", "6"], mult: 6, score: 20 * 6 },
+    { player: ["2", "7", "10"], mult: 1, score: 19 },
+    { player: ["2", "3", "4", "10"], mult: 4, score: 19 * 4 },
+    { player: ["2", "3", "4", "5", "6"], mult: 4, score: 20 * 4 },
   ])("gives mult $mult for $player", ({ player, mult, score }) => {
     const hits = player.slice(2).map(() => HIT);
     const hand = playHand(["fullGrip"], player, ["10", "8"], [...hits, STAND]);
     expect(hand.outcome).toMatchObject({ mult, score });
-    expectTriggers(hand, mult === 6 ? [multAdded("fullGrip", 5)] : []);
+    expectTriggers(hand, mult === 4 ? [multAdded("fullGrip", 3)] : []);
   });
 
   it("does nothing on a push", () => {
@@ -268,7 +268,7 @@ describe("several jokers", () => {
   });
 
   it("count in the order of purchase", () => {
-    // 2 + 3 + 7 + 4 + 7 is 23 with five cards: 23 x (1 + 5 + 1 + 6)
+    // 2 + 3 + 7 + 4 + 7 is 23 with five cards: 23 x (1 + 3 + 1 + 6)
     const hand = playHand(
       ["fullGrip", "hotStreak", "safetyNet", "luckySeven"],
       ["2", "3", "7", "4", "7"],
@@ -276,10 +276,10 @@ describe("several jokers", () => {
       [HIT, HIT, HIT],
       { winStreak: 1 },
     );
-    expect(hand.outcome).toMatchObject({ result: "win", chips: 23, mult: 13, score: 299 });
+    expect(hand.outcome).toMatchObject({ result: "win", chips: 23, mult: 11, score: 253 });
     expectTriggers(hand, [
       SAVED,
-      multAdded("fullGrip", 5),
+      multAdded("fullGrip", 3),
       multAdded("hotStreak", 1),
       multAdded("luckySeven", 6),
     ]);

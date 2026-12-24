@@ -123,7 +123,7 @@ purchase. Joker bonuses apply to wins only.
 
 ## Vertical slice content
 
-**Run:** 3 tables with targets 40, 75 and 130. Table 1 has no rule, table 2 draws a random
+**Run:** 3 tables with targets 35, 75 and 130. Table 1 has no rule, table 2 draws a random
 rule, table 3 is the boss. All rules are fixed when the run starts, and the shop shows the rule of
 the next table.
 
@@ -133,7 +133,7 @@ the next table.
 |---|---|---|
 | Safety Net | 6 Euronen | You bust above 23 instead of 21. Totals of 22 and 23 count as 21 against the dealer, but score their full chips |
 | Lucky Seven | 5 Euronen | +3 mult for each 7 in a winning hand |
-| Full Grip | 5 Euronen | +5 mult if you win with five or more cards |
+| Full Grip | 5 Euronen | +3 mult if you win with four or more cards |
 | Hot Streak | 5 Euronen | +1 mult for each previous consecutive win at this table |
 | High Roller | 4 Euronen | Double down gives mult x3 instead of x2 |
 

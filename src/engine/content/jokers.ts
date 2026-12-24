@@ -40,9 +40,9 @@ export const JOKERS: Readonly<Record<JokerId, JokerDefinition>> = {
   },
   fullGrip: {
     name: "Full Grip",
-    description: "+5 Mult, wenn du mit fünf oder mehr Karten gewinnst.",
+    description: "+3 Mult, wenn du mit vier oder mehr Karten gewinnst.",
     price: 5,
-    addMult: ({ cards }) => (cards.length >= 5 ? 5 : 0),
+    addMult: ({ cards }) => (cards.length >= 4 ? 3 : 0),
   },
   hotStreak: {
     name: "Hot Streak",

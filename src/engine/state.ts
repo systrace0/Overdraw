@@ -4,7 +4,7 @@ import { BOSS_RULE_IDS, NORMAL_RULE_IDS, type TableRuleId } from "./content/tabl
 import { createShuffledDeck, type DeckState } from "./deck";
 import { createRandomStreams, randomInt, type RandomState, type RandomStreams } from "./random";
 
-const TARGET_SCORES = [40, 75, 130];
+const TARGET_SCORES = [35, 75, 130];
 /** The rules each table can have. An empty list means that it has none. */
 const TABLE_RULE_POOLS: readonly (readonly TableRuleId[])[] = [[], NORMAL_RULE_IDS, BOSS_RULE_IDS];
 export const TABLE_COUNT = TARGET_SCORES.length;
