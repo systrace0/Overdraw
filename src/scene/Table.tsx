@@ -3,8 +3,11 @@ import { ExtrudeGeometry, Float32BufferAttribute, ShapeGeometry } from "three";
 import { createFeltTexture, toFeltUv } from "./feltTexture";
 import { createFeltShape, createRimShape } from "./tableShape";
 
-const RIM_HEIGHT = 0.14;
+/** Including the bevel at the top and at the bottom. */
+const RIM_HEIGHT = 0.19;
 const RIM_BEVEL = 0.05;
+/** How far the rim reaches down along the edge of the felt. */
+const RIM_SINK = 0.07;
 
 /** Half-round saloon table. */
 export function Table() {
@@ -17,7 +20,7 @@ export function Table() {
         <mesh geometry={felt} receiveShadow>
           <meshStandardMaterial map={texture} roughness={1} />
         </mesh>
-        <mesh geometry={rim} position-z={-RIM_HEIGHT / 2} castShadow receiveShadow>
+        <mesh geometry={rim} position-z={-RIM_SINK} castShadow receiveShadow>
           <meshStandardMaterial color="#6b3517" roughness={0.38} />
         </mesh>
       </group>
@@ -41,7 +44,7 @@ function createFelt() {
 
 function createRim() {
   return new ExtrudeGeometry(createRimShape(), {
-    depth: RIM_HEIGHT - RIM_BEVEL,
+    depth: RIM_HEIGHT - 2 * RIM_BEVEL,
     bevelSize: RIM_BEVEL,
     bevelThickness: RIM_BEVEL,
     bevelOffset: -RIM_BEVEL,

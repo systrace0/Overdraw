@@ -1,13 +1,16 @@
 import type { HandOutcome } from "../engine/state";
 import { formatScore } from "./format";
+import { PixelText } from "./PixelText";
 
 export function OutcomeText({ outcome, isBust }: { outcome: HandOutcome | null; isBust: boolean }) {
   return (
     <div className="outcome" role="status">
       {outcome && (
         <>
-          <strong>{describe(outcome, isBust)}</strong>
-          {outcome.score > 0 && <span>{formatScore(outcome)}</span>}
+          <strong>
+            <PixelText look="announcement">{describe(outcome, isBust)}</PixelText>
+          </strong>
+          {outcome.score > 0 && <PixelText look="label">{formatScore(outcome)}</PixelText>}
         </>
       )}
     </div>

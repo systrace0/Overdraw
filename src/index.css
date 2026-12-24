@@ -1,12 +1,29 @@
 :root {
+  /* One large pixel of the interface. usePixelSize sets it to whole screen pixels. */
+  --px: 2px;
   color-scheme: dark;
-  background: #0b0807;
+  background: #050302;
   color: #f0dfc4;
-  font-family: Georgia, "Times New Roman", serif;
+  font-family: serif;
+  /* Pictures of words sit on this line, so that they wrap like text. */
+  font-size: calc(10 * var(--px));
 }
 
-body {
+body,
+h1,
+h2,
+h3,
+p,
+ul,
+fieldset {
   margin: 0;
+  padding: 0;
+  border: 0;
+  font-weight: normal;
+}
+
+ul {
+  list-style: none;
 }
 
 .app {
@@ -14,267 +31,311 @@ body {
   inset: 0;
 }
 
+/* The pointer goes through to the cards of the scene, except on parts of the interface. */
 .screen {
   position: absolute;
   inset: 0;
-  min-height: 600px;
+  overflow: hidden;
+  pointer-events: none;
 }
 
-.title,
-.jokers,
-.table-rule,
-.players,
+.screen button,
 .help,
-.footer,
-.controls {
-  position: absolute;
+.jokers,
+.shop,
+.tokens {
+  pointer-events: auto;
 }
+
+.sr-only {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  overflow: hidden;
+  clip-path: inset(50%);
+  white-space: nowrap;
+}
+
+/* Pixel pictures */
+
+.pixel-image {
+  display: block;
+  flex: none;
+  width: calc(var(--w) * var(--px));
+  height: calc(var(--h) * var(--px));
+  image-rendering: pixelated;
+}
+
+.pixel-text {
+  position: relative;
+  display: flex;
+  flex-wrap: wrap;
+  align-items: flex-end;
+  justify-content: inherit;
+  column-gap: var(--px);
+  row-gap: 0;
+}
+
+/* Signs and boards */
+
+.plate {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  padding: calc(2 * var(--px)) calc(8 * var(--px));
+  border: var(--px) solid #8f6538;
+  border-right-color: #4e331b;
+  border-bottom-color: #4e331b;
+  background: var(--dither) 0 0 / calc(4 * var(--px)) #3b2213;
+  box-shadow: calc(2 * var(--px)) calc(2 * var(--px)) 0 #000;
+  image-rendering: pixelated;
+  cursor: pointer;
+}
+
+.plate:hover:not(:disabled),
+.plate:focus-visible {
+  border-color: #ffa75c;
+  background-color: #96291d;
+}
+
+.plate:focus-visible {
+  outline: var(--px) solid #f7e6c2;
+  outline-offset: var(--px);
+}
+
+.plate:active:not(:disabled) {
+  box-shadow: none;
+  transform: translate(var(--px), var(--px));
+}
+
+.plate:disabled {
+  filter: brightness(0.45);
+  cursor: default;
+}
+
+/* Table */
 
 .title {
-  top: 1.5rem;
-  left: 1.5rem;
-  width: 18rem;
+  position: absolute;
+  top: calc(8 * var(--px));
+  left: calc(10 * var(--px));
 }
-
-.title h1 {
-  margin: 0;
-  font-size: 1.75rem;
-  font-weight: normal;
-}
-
-.title p {
-  margin: 0.25rem 0 0;
-  color: #b8a486;
-}
-
-/* Table rule and jokers. The middle column stays free between them and the open help. */
 
 .table-rule {
-  top: 1.5rem;
+  position: absolute;
+  top: calc(36 * var(--px));
   left: 50%;
-  box-sizing: border-box;
-  width: 30rem;
-  padding: 0.5rem 1rem;
-  border: 1px solid #ff5a4d;
-  background: rgb(0 0 0 / 65%);
-  text-align: center;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  width: calc(230 * var(--px));
   transform: translateX(-50%);
 }
 
-.table-rule strong {
-  font-size: 1.15rem;
+.table-rule .pixel-text {
+  justify-content: center;
 }
 
-.table-rule p {
-  margin: 0.2rem 0 0;
+.table-rule strong {
+  filter: drop-shadow(0 0 calc(5 * var(--px)) #e0301c);
 }
+
+.outcome {
+  position: absolute;
+  top: 33%;
+  left: 50%;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  width: calc(300 * var(--px));
+  transform: translateX(-50%);
+}
+
+.outcome .pixel-text {
+  justify-content: center;
+}
+
+.score-board {
+  position: absolute;
+  bottom: calc(10 * var(--px));
+  left: calc(10 * var(--px));
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  gap: calc(4 * var(--px));
+}
+
+.counter {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  padding: calc(4 * var(--px));
+  border: var(--px) solid #8f6538;
+  border-right-color: #4e331b;
+  border-bottom-color: #4e331b;
+  background: var(--dither) 0 0 / calc(4 * var(--px)) #4a2b17;
+  box-shadow: calc(2 * var(--px)) calc(2 * var(--px)) 0 #000;
+  image-rendering: pixelated;
+}
+
+.counter-window {
+  display: flex;
+  justify-content: flex-end;
+  width: calc(66 * var(--px));
+  padding: 0 calc(4 * var(--px));
+  border: var(--px) solid #1c0e07;
+  background: var(--dither) 0 0 / calc(4 * var(--px)) #2a0f05;
+  box-shadow: inset 0 0 calc(8 * var(--px)) #000;
+}
+
+.tokens {
+  display: flex;
+  gap: calc(3 * var(--px));
+}
+
+.cash {
+  display: flex;
+  align-items: center;
+  gap: calc(3 * var(--px));
+}
+
+.controls {
+  position: absolute;
+  right: calc(12 * var(--px));
+  bottom: calc(12 * var(--px));
+  display: flex;
+  flex-direction: column;
+  align-items: flex-end;
+  justify-content: flex-end;
+  gap: calc(5 * var(--px));
+  max-width: calc(250 * var(--px));
+}
+
+.table-end {
+  /* Narrow enough to keep the total of the own hand in view. */
+  max-width: calc(196 * var(--px));
+  padding: calc(6 * var(--px)) calc(8 * var(--px));
+  border: var(--px) solid #8f6538;
+  background: rgb(18 9 5 / 88%);
+}
+
+.actions {
+  display: grid;
+  grid-template-columns: auto auto;
+  gap: calc(5 * var(--px));
+}
+
+.swap-cards {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: flex-end;
+  gap: calc(4 * var(--px));
+}
+
+.swap-cards .plate {
+  padding: calc(2 * var(--px));
+}
+
+/* Jokers */
 
 .jokers {
-  top: 7rem;
-  bottom: 12rem;
-  left: 1.5rem;
-  width: 18rem;
-  overflow-y: auto;
+  position: absolute;
+  top: calc(52 * var(--px));
+  right: calc(12 * var(--px));
 }
 
-.jokers h2 {
-  margin: 0 0 0.4rem;
-  font-size: 1rem;
-  font-weight: normal;
-}
-
-.jokers ul,
-.offers {
-  margin: 0;
-  padding: 0;
-  list-style: none;
+.jokers ul {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: flex-end;
+  gap: calc(6 * var(--px));
+  /* Three in a row, so that five jokers stay clear of the cards. */
+  width: calc(156 * var(--px));
 }
 
 .joker {
+  position: relative;
   display: flex;
-  flex-wrap: wrap;
-  justify-content: space-between;
-  margin-bottom: 0.35rem;
-  padding: 0.3rem 0.6rem;
-  border: 1px solid #5c482c;
-  background: rgb(0 0 0 / 65%);
+  flex-direction: column;
+  align-items: center;
+  width: calc(46 * var(--px));
+  outline: none;
 }
 
-.joker p {
-  width: 100%;
-  margin: 0.1rem 0 0;
-  color: #cdb997;
-  font-size: 0.8rem;
+.joker > .pixel-image,
+.offer > .pixel-image {
+  box-shadow: calc(2 * var(--px)) calc(3 * var(--px)) 0 rgb(0 0 0 / 70%);
 }
 
-.joker-triggered {
-  border-color: #ffb765;
+.joker:nth-child(odd) > .pixel-image {
+  transform: rotate(-2deg);
+}
+
+.joker:nth-child(even) > .pixel-image {
+  transform: rotate(2deg);
+}
+
+.joker-name .pixel-text {
+  justify-content: center;
+  margin-top: calc(2 * var(--px));
+  row-gap: 0;
+}
+
+.joker-triggered > .pixel-image {
+  outline: calc(2 * var(--px)) solid #ffb04c;
+  filter: drop-shadow(0 0 calc(6 * var(--px)) #ff8a2c);
   animation: trigger 0.9s ease-out;
 }
 
 .joker-effect {
-  color: #ffb765;
-  font-weight: bold;
+  position: absolute;
+  z-index: 1;
+  top: calc(-18 * var(--px));
+  width: max-content;
+}
+
+.joker-note {
+  position: absolute;
+  z-index: 2;
+  top: 0;
+  right: calc(48 * var(--px));
+  width: calc(130 * var(--px));
+  padding: calc(4 * var(--px));
+  border: var(--px) solid #8f6538;
+  background: #170c07;
+  /* Not `display: none`, because the text belongs to the joker for screen readers. */
+  opacity: 0;
+  pointer-events: none;
+}
+
+.joker:hover .joker-note,
+.joker:focus-visible .joker-note {
+  opacity: 1;
 }
 
 @keyframes trigger {
   from {
-    background: #a8641c;
+    transform: scale(1.35);
   }
 }
 
-/* Hands */
-
-.hands {
-  position: absolute;
-  inset: 16% 0 22%;
-  display: flex;
-  flex-direction: column;
-  align-items: center;
-  justify-content: space-between;
-  width: calc(100% - 46rem);
-  margin: 0 auto;
-}
-
-.hand {
-  max-width: 100%;
-  min-height: 9rem;
-}
-
-.cards {
-  display: flex;
-  justify-content: center;
-  gap: 0.6rem;
-  min-height: 7rem;
-}
-
-.total {
-  width: fit-content;
-  margin: 0.4rem auto 0;
-  padding: 0.1rem 0.7rem;
-  border-radius: 0.3rem;
-  background: rgb(0 0 0 / 65%);
-  text-align: center;
-  font-size: 1.15rem;
-  text-shadow: 0 1px 4px #000;
-}
-
-.card {
-  box-sizing: border-box;
-  display: flex;
-  flex-direction: column;
-  align-items: center;
-  justify-content: center;
-  width: 5rem;
-  height: 7rem;
-  border: 1px solid #a8946f;
-  border-radius: 0.4rem;
-  background: #efe3cb;
-  font: inherit;
-  line-height: 1.1;
-  box-shadow: 0 6px 14px rgb(0 0 0 / 55%);
-}
-
-.card-slot {
-  /* Many cards overlap instead of growing over the jokers. */
-  flex: 0 1 5rem;
-  min-width: 0;
-  animation: deal 0.22s ease-out;
-}
-
-.card-rank {
-  font-size: 2rem;
-  font-weight: bold;
-}
-
-.card-suit {
-  font-size: 1.9rem;
-}
-
-.card-red {
-  color: #a81f1f;
-}
-
-.card-black {
-  color: #1c1715;
-}
-
-.card-back {
-  border: 0.35rem solid #efe3cb;
-  background: repeating-linear-gradient(45deg, #6d1f22 0 6px, #541619 6px 12px);
-}
-
-.card-pickable {
-  cursor: pointer;
-  outline: 2px solid #ffb765;
-}
-
-.card-pickable[aria-pressed="false"] {
-  outline: none;
-}
-
-.card-pickable[aria-pressed="true"] {
-  outline-width: 4px;
-}
-
-.card-pickable:hover,
-.card-pickable:focus-visible {
-  transform: translateY(-0.5rem);
-}
-
-/* The top card of an overlapping row stays inside it. */
-.card-slot:last-child {
-  flex-shrink: 0;
-}
-
-@keyframes deal {
-  from {
-    opacity: 0;
-    transform: translateY(-1.5rem);
-  }
-}
-
-.outcome {
-  display: flex;
-  flex-direction: column;
-  align-items: center;
-  min-height: 3.5rem;
-  text-align: center;
-  text-shadow: 0 2px 6px #000;
-}
-
-.outcome strong {
-  color: #ff5a4d;
-  font-size: 1.9rem;
-}
-
-/* Shop. It leaves room for the jokers on the left and the open help on the right. */
+/* Shop. It leaves room for the owned jokers on the right. */
 
 .shop {
   position: absolute;
-  top: 1.25rem;
-  right: 23rem;
-  bottom: 5rem;
-  left: 21rem;
-  max-width: 56rem;
-  margin: 0 auto;
-  padding: 0.25rem;
-  background: rgb(0 0 0 / 65%);
+  inset: calc(8 * var(--px)) calc(176 * var(--px)) calc(42 * var(--px)) calc(10 * var(--px));
+  display: flex;
+  flex-direction: column;
+  gap: calc(4 * var(--px));
+  box-sizing: border-box;
+  max-width: calc(460 * var(--px));
+  padding: 0 calc(8 * var(--px)) calc(4 * var(--px));
+  border: var(--px) solid #6d4726;
+  background: rgb(10 5 3 / 88%);
   overflow-y: auto;
-}
-
-.shop h2,
-.shop h3 {
-  margin: 0;
-  font-weight: normal;
-}
-
-.shop h3 {
-  margin-top: 1.25rem;
-}
-
-.shop p {
-  margin: 0.25rem 0 0.75rem;
+  scrollbar-width: thin;
+  scrollbar-color: #6d4726 transparent;
 }
 
 .shop-head {
@@ -283,201 +344,149 @@ body {
   top: 0;
   z-index: 1;
   display: flex;
-  align-items: baseline;
+  align-items: center;
   justify-content: space-between;
-  margin-bottom: 0.5rem;
-  padding: 0.3rem 0.8rem;
-  background: rgb(0 0 0 / 92%);
-}
-
-.shop .shop-head p {
-  margin: 0;
-}
-
-.shop-head strong {
-  margin-left: 0.4rem;
-  color: #ffb765;
-  font-size: 2rem;
-}
-
-.shop .next-table {
-  padding: 0.5rem 0.8rem;
-  border: 1px solid #ff5a4d;
-  background: rgb(0 0 0 / 75%);
+  margin: 0 calc(-8 * var(--px));
+  padding: calc(2 * var(--px)) calc(8 * var(--px));
+  border-bottom: var(--px) solid #6d4726;
+  background: var(--dither) 0 0 / calc(4 * var(--px)) #3b2213;
+  image-rendering: pixelated;
 }
 
 .offers {
   display: flex;
-  gap: 1rem;
+  gap: calc(8 * var(--px));
+  /* The shelf that the cards stand on. */
+  border-bottom: calc(3 * var(--px)) solid #6d4726;
 }
 
 .offer {
   display: flex;
   flex: 1;
-  flex-direction: column;
-  align-items: center;
-  gap: 0.4rem;
-  min-height: 11rem;
-  padding: 1rem;
-  border: 1px solid #a8946f;
-  border-radius: 0.4rem;
-  background: rgb(0 0 0 / 65%);
-  text-align: center;
-}
-
-.offer strong {
-  font-size: 1.5rem;
-}
-
-.offer p {
-  margin: 0;
-}
-
-.offer button {
-  margin-top: auto;
+  align-items: flex-end;
+  gap: calc(6 * var(--px));
+  min-height: calc(74 * var(--px));
 }
 
 .offer-sold {
+  align-items: center;
   justify-content: center;
-  opacity: 0.5;
 }
 
-.shop-row {
+.offer-text {
+  display: flex;
+  flex: 1;
+  flex-direction: column;
+  align-items: flex-start;
+  align-self: stretch;
+  gap: calc(2 * var(--px));
+  padding-bottom: calc(5 * var(--px));
+}
+
+.offer-text .plate {
+  margin-top: auto;
+}
+
+.service {
   display: flex;
   align-items: center;
-  gap: 0.8rem;
-  min-height: 2.6rem;
-  margin-top: 0.6rem;
+  gap: calc(6 * var(--px));
+}
+
+.service .plate {
+  flex: none;
+}
+
+.deck {
+  display: flex;
+  flex-direction: column;
+  gap: calc(3 * var(--px));
+}
+
+.deck-body {
+  display: flex;
+  gap: calc(8 * var(--px));
+}
+
+.deck-cards {
+  display: flex;
+  flex: none;
+  flex-direction: column;
+  gap: calc(3 * var(--px));
+}
+
+.removal {
+  display: flex;
+  flex: 1;
+  flex-direction: column;
+  align-items: flex-start;
+  gap: calc(4 * var(--px));
 }
 
 .deck-row {
   display: flex;
-  gap: 0.35rem;
-  margin-top: 0.4rem;
+  gap: calc(2 * var(--px));
 }
 
-.deck-row .card {
-  width: 2.7rem;
-  height: 3.8rem;
+.deck-row:empty {
+  display: none;
 }
 
-.deck-row .card-rank {
-  font-size: 1.3rem;
-}
-
-.deck-row .card-suit {
-  font-size: 1.2rem;
-}
-
-/* Interface */
-
-.players {
-  bottom: 1.5rem;
-  left: 1.5rem;
-}
-
-.player {
-  display: flex;
-  flex-direction: column;
-  gap: 0.15rem;
-  padding: 0.75rem 1rem;
-  background: rgb(0 0 0 / 55%);
-}
-
-.player strong {
-  font-size: 1.6rem;
-}
-
-.player-status {
-  color: #b8a486;
-}
-
-.controls {
-  bottom: 1.5rem;
-  left: 50%;
-  display: flex;
-  flex-wrap: wrap;
-  justify-content: center;
-  gap: 0.6rem;
-  width: 32rem;
-  transform: translateX(-50%);
-}
-
-.controls p {
-  text-shadow:
-    0 0 4px #000,
-    0 0 8px #000;
-}
-
-.controls p,
-.controls h2 {
-  width: 100%;
-  margin: 0;
-  text-align: center;
-}
-
-.shop button:not(.card),
-.controls button {
-  padding: 0.65rem 1.2rem;
-  border: 1px solid #8a6a3e;
-  border-radius: 0.3rem;
-  background: #2b1c12;
-  color: inherit;
-  font: inherit;
+.small-card {
+  padding: 0;
+  border: 0;
+  background: none;
   cursor: pointer;
 }
 
-.shop button:not(.card):hover:enabled,
-.controls button:hover:enabled {
-  background: #4a2f1b;
+.small-card:hover,
+.small-card:focus-visible,
+.small-card[aria-pressed="true"] {
+  outline: var(--px) solid #ffb04c;
+  transform: translateY(calc(-2 * var(--px)));
 }
 
-.shop button:not(.card):disabled,
-.controls button:disabled {
-  opacity: 0.4;
-  cursor: default;
+.next-table {
+  max-width: calc(158 * var(--px));
 }
+
+/* Help */
 
 .help {
-  top: 1.5rem;
-  right: 1.5rem;
-  width: 19rem;
-  padding: 0.6rem 1rem;
-  background: rgb(0 0 0 / 65%);
+  position: absolute;
+  z-index: 3;
+  top: calc(8 * var(--px));
+  right: calc(12 * var(--px));
 }
 
 .help summary {
-  cursor: pointer;
+  width: fit-content;
+  margin-left: auto;
+  list-style: none;
 }
 
-.help ul {
-  padding-left: 1.1rem;
-  line-height: 1.45;
-}
-
-.footer {
-  right: 1.5rem;
-  bottom: 1.5rem;
+.help-page {
   display: flex;
-  align-items: baseline;
-  gap: 1rem;
-  padding: 0.2rem 0.6rem;
-  background: rgb(0 0 0 / 65%);
-  color: #b8a486;
-  font-size: 0.85rem;
+  flex-direction: column;
+  gap: calc(6 * var(--px));
+  box-sizing: border-box;
+  width: calc(250 * var(--px));
+  max-height: calc(100vh - 40 * var(--px));
+  margin-top: calc(4 * var(--px));
+  padding: calc(8 * var(--px));
+  border: var(--px) solid #8f6538;
+  background: #170c07;
+  overflow-y: auto;
 }
 
-.dither-setting select {
-  border: 1px solid #5c482c;
-  border-radius: 0.2rem;
-  background: #1a110b;
-  color: inherit;
-  font: inherit;
+.rules {
+  display: flex;
+  flex-direction: column;
+  gap: calc(4 * var(--px));
 }
 
 @media (prefers-reduced-motion: reduce) {
-  .card-slot,
-  .joker-triggered {
+  .joker-triggered > .pixel-image {
     animation: none;
   }
 }

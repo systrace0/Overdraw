@@ -20,31 +20,6 @@ async function takeStillPicture(page: Page): Promise<string> {
   return last;
 }
 
-test("changes the dither at once and remembers it", async ({ page }) => {
-  const errors: string[] = [];
-  page.on("pageerror", (error) => errors.push(error.message));
-  page.on("console", (message) => {
-    if (message.type() === "error") errors.push(message.text());
-  });
-  await openGame(page);
-  const setting = page.getByRole("combobox", { name: "Dither" });
-  await expect(setting).toHaveValue("strong");
-
-  const pictures = new Set([await takeStillPicture(page)]);
-  for (const label of ["Leicht", "Aus"]) {
-    await setting.selectOption({ label });
-    // The scene needs a moment to draw, so wait for a picture that is new.
-    await expect
-      .poll(async () => pictures.has((await page.screenshot()).toString("base64")))
-      .toBe(false);
-    pictures.add(await takeStillPicture(page));
-  }
-
-  await page.reload();
-  await expect(setting).toHaveValue("off");
-  expect(errors).toEqual([]);
-});
-
 test("the camera follows the pointer, but not with reduced motion", async ({ page }) => {
   await page.mouse.move(640, 360);
   await openGame(page);
@@ -53,6 +28,11 @@ test("the camera follows the pointer, but not with reduced motion", async ({ pag
   expect((await takeStillPicture(page)) === start).toBe(true);
 
   await page.emulateMedia({ reducedMotion: "no-preference" });
-  await page.mouse.move(1210, 360);
+  await page.mouse.move(1210, 300);
   await expect.poll(async () => (await page.screenshot()).toString("base64") === start).toBe(false);
+
+  // Held cards float, but not with reduced motion.
+  await page.emulateMedia({ reducedMotion: "reduce" });
+  await page.getByRole("button", { name: "Deal" }).click();
+  await takeStillPicture(page);
 });

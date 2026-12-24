@@ -1,4 +1,5 @@
 import { Canvas } from "@react-three/fiber";
+import { Cards } from "./Cards";
 import { Chips } from "./Chips";
 import { Dither } from "./Dither";
 import { Lamp } from "./Lamp";
@@ -17,7 +18,8 @@ export default function TableScene() {
       shadows="percentage"
       // Render only when something changes: the camera, a setting or the window size.
       frameloop="demand"
-      dpr={[1, 2]}
+      // The picture has to match the pixels of the screen, also with browser zoom.
+      dpr={[0.5, 3]}
       camera={{ fov: 50 }}
     >
       <color attach="background" args={[DARKNESS]} />
@@ -26,6 +28,7 @@ export default function TableScene() {
       <Lamp />
       <Table />
       <Chips seat={OWN_SEAT} />
+      <Cards seat={OWN_SEAT} />
       <Room emptySeats={EMPTY_SEATS} />
       <SeatCamera seat={OWN_SEAT} />
       <Dither />

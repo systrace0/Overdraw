@@ -1,13 +1,17 @@
 import { useState } from "react";
+import { drawSmallCard } from "../art/cardArt";
 import { getActionError, type ActionError } from "../engine/actions";
 import { sortCards, SUITS } from "../engine/cards";
 import { getTableRule } from "../engine/rules";
 import { MIN_DECK_SIZE, REMOVAL_PRICE } from "../engine/shop";
 import { getTargetScore } from "../engine/state";
 import { useGameStore } from "../store/gameStore";
-import { CardView } from "./CardView";
+import { Cash } from "./Cash";
 import { formatCard, formatCash, formatMissingCash } from "./format";
-import { JokerOffers } from "./JokerOffers";
+import { JokerOffers, Respin } from "./JokerOffers";
+import { PixelImage } from "./PixelImage";
+import { PixelText } from "./PixelText";
+import { Plate } from "./Plate";
 
 const REMOVAL_ERRORS: Partial<Record<ActionError, string>> = {
   removalAlreadyUsed: "Du hast bei diesem Besuch schon eine Karte entfernt.",
@@ -17,36 +21,40 @@ const REMOVAL_ERRORS: Partial<Record<ActionError, string>> = {
 export function Shop() {
   const { game, isPlaying, act } = useGameStore();
   const nextTable = game.tableNumber + 1;
-  const nextRule = getTableRule(game, nextTable);
-
   return (
     <>
       <section className="shop" aria-labelledby="shop-title">
         <div className="shop-head">
-          <h2 id="shop-title">Shop</h2>
-          <p>
-            Du hast <strong data-testid="cash">{formatCash(game.cash)}</strong>
-          </p>
+          <h2 id="shop-title">
+            <PixelText look="neon">Shop</PixelText>
+          </h2>
+          <Cash amount={game.cash} />
         </div>
-        <p className="next-table">
-          Als Nächstes: Tisch {nextTable}, Ziel {getTargetScore(nextTable)}.
-          {nextRule && (
-            <>
-              {" "}
-              <strong>Tischregel {nextRule.name}:</strong> {nextRule.description}
-            </>
-          )}
-        </p>
         <JokerOffers />
+        <Respin />
         <CardRemoval />
       </section>
 
       <div className="controls">
-        <button type="button" disabled={isPlaying} onClick={() => act({ type: "leaveShop" })}>
-          Weiter zu Tisch {nextTable} (Ziel: {getTargetScore(nextTable)})
-        </button>
+        <NextTable number={nextTable} />
+        <Plate disabled={isPlaying} onClick={() => act({ type: "leaveShop" })}>
+          <PixelText look="action">
+            {`Weiter zu Tisch ${nextTable} (Ziel: ${getTargetScore(nextTable)})`}
+          </PixelText>
+        </Plate>
       </div>
     </>
+  );
+}
+
+function NextTable({ number }: { number: number }) {
+  const { game } = useGameStore();
+  const rule = getTableRule(game, number);
+  if (!rule) return null;
+  return (
+    <p className="next-table">
+      <PixelText>{`Tischregel ${rule.name}: ${rule.description}`}</PixelText>
+    </p>
   );
 }
 
@@ -64,37 +72,59 @@ function CardRemoval() {
   }
 
   return (
-    <>
-      <h3>Dein Deck: {cards.length} Karten</h3>
-      <div className="shop-row">
-        {!error && (
-          <button
-            type="button"
-            disabled={isPlaying || !chosen}
-            onClick={() => chosen && act({ type: "removeCard", cardId: chosen.id })}
-          >
-            {chosen
-              ? `${formatCard(chosen)} für ${formatCash(REMOVAL_PRICE)} entfernen`
-              : "Wähle eine Karte zum Entfernen"}
-          </button>
-        )}
-        <span role="status">{hint}</span>
-      </div>
-      {SUITS.map((suit) => (
-        <div key={suit} className="deck-row">
-          {cards
-            .filter((card) => card.suit === suit)
-            .map((card) => (
-              <CardView
-                key={card.id}
-                card={card}
-                onPick={error ? undefined : setChosenId}
-                pickLabel="auswählen"
-                isPicked={card.id === chosenId}
-              />
-            ))}
+    <div className="deck">
+      <h3>
+        <PixelText look="label">{`Dein Deck: ${cards.length} Karten`}</PixelText>
+      </h3>
+      <div className="deck-body">
+        <div className="deck-cards">
+          {SUITS.map((suit) => (
+            <div key={suit} className="deck-row">
+              {cards
+                .filter((card) => card.suit === suit)
+                .map((card) => {
+                  const picture = (
+                    <PixelImage
+                      id={`small ${card.rank} ${suit}`}
+                      draw={() => drawSmallCard(card)}
+                    />
+                  );
+                  return error ? (
+                    <span key={card.id} role="img" aria-label={formatCard(card)}>
+                      {picture}
+                    </span>
+                  ) : (
+                    <button
+                      key={card.id}
+                      type="button"
+                      className="small-card"
+                      aria-label={`${formatCard(card)} auswählen`}
+                      aria-pressed={card.id === chosenId}
+                      onClick={() => setChosenId(card.id)}
+                    >
+                      {picture}
+                    </button>
+                  );
+                })}
+            </div>
+          ))}
         </div>
-      ))}
-    </>
+        <div className="removal" role="status">
+          {!error && (
+            <Plate
+              disabled={isPlaying || !chosen}
+              onClick={() => chosen && act({ type: "removeCard", cardId: chosen.id })}
+            >
+              <PixelText look="label">
+                {chosen
+                  ? `${formatCard(chosen)} für ${formatCash(REMOVAL_PRICE)} entfernen`
+                  : "Wähle eine Karte zum Entfernen"}
+              </PixelText>
+            </Plate>
+          )}
+          <PixelText look="dim">{hint}</PixelText>
+        </div>
+      </div>
+    </div>
   );
 }
