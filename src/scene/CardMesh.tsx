@@ -1,0 +1,104 @@
+import { useFrame } from "@react-three/fiber";
+import { useRef } from "react";
+import type { Mesh, Texture } from "three";
+import type { Card } from "../engine/cards";
+import { CARD_SIZE, type Pose } from "./cardPoses";
+import { getBackTexture, getFaceTexture } from "./cardTextures";
+import { prefersReducedMotion } from "./reducedMotion";
+
+/** Higher is faster. A card needs a bit more than a third of a second. */
+const FLIGHT_SPEED = 11;
+const EDGE = "#cbb98f";
+
+/** Floating is so slow that more frames would look the same, but cost battery. */
+const FLOAT_FRAME_MS = 50;
+let floatTimer: ReturnType<typeof setTimeout> | undefined;
+
+/** All floating cards share one timer. */
+function invalidateLater(invalidate: () => void) {
+  floatTimer ??= setTimeout(() => {
+    floatTimer = undefined;
+    invalidate();
+  }, FLOAT_FRAME_MS);
+}
+
+interface CardMeshProps {
+  card: Card;
+  from: Pose;
+  /** Where the card belongs at this moment. */
+  getPose(time: number): Pose;
+  /** Moves the whole time, not only on its way. */
+  isFloating?: boolean;
+  onPick?: (() => void) | undefined;
+  /** Called when the pointer enters or leaves a card that can be picked. */
+  onMark?: ((isMarked: boolean) => void) | undefined;
+}
+
+/** A card that slides from a deck to its place, and follows when that place changes. */
+export function CardMesh(props: CardMeshProps) {
+  const { card, from, getPose, isFloating = false, onPick, onMark } = props;
+  const mesh = useRef<Mesh>(null);
+  const hasStarted = useRef(false);
+
+  useFrame(({ clock, invalidate }, delta) => {
+    if (!mesh.current) return;
+    const isStill = prefersReducedMotion();
+    const target = getPose(isStill ? 0 : clock.elapsedTime);
+    const { position, quaternion, scale } = mesh.current;
+    if (!hasStarted.current) {
+      position.copy(from.position);
+      quaternion.copy(from.rotation);
+      scale.setScalar(from.scale);
+      hasStarted.current = true;
+    }
+    // After a break without frames, delta would be huge.
+    const share = isStill ? 1 : 1 - Math.exp(-FLIGHT_SPEED * Math.min(delta, 0.05));
+    position.lerp(target.position, share);
+    quaternion.slerp(target.rotation, share);
+    scale.lerp({ x: target.scale, y: target.scale, z: target.scale }, share);
+
+    const isThere =
+      position.distanceTo(target.position) < 0.001 && quaternion.angleTo(target.rotation) < 0.005;
+    if (isStill) return;
+    if (!isThere) invalidate();
+    else if (isFloating) invalidateLater(invalidate);
+  });
+
+  return (
+    <mesh
+      ref={mesh}
+      castShadow
+      receiveShadow
+      onClick={(event) => {
+        event.stopPropagation();
+        onPick?.();
+      }}
+      onPointerOver={(event) => {
+        event.stopPropagation();
+        onMark?.(true);
+      }}
+      onPointerOut={() => onMark?.(false)}
+    >
+      <boxGeometry args={[CARD_SIZE.width, CARD_SIZE.height, CARD_SIZE.depth]} />
+      {[0, 1, 2, 3].map((side) => (
+        <meshStandardMaterial key={side} attach={`material-${side}`} color={EDGE} />
+      ))}
+      <CardSide side={4} texture={getFaceTexture(card, isFloating ? "held" : "table")} />
+      <CardSide side={5} texture={getBackTexture()} />
+    </mesh>
+  );
+}
+
+/** Cards glow a little. The lamp is behind the player's cards and would leave them in the dark. */
+function CardSide({ side, texture }: { side: number; texture: Texture }) {
+  return (
+    <meshStandardMaterial
+      attach={`material-${side}`}
+      map={texture}
+      emissive="#ffe6c0"
+      emissiveMap={texture}
+      emissiveIntensity={0.36}
+      roughness={0.8}
+    />
+  );
+}

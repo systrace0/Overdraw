@@ -1,6 +1,7 @@
 import { useFrame, useThree } from "@react-three/fiber";
 import { useEffect, useRef } from "react";
 import { MathUtils, Vector3 } from "three";
+import { prefersReducedMotion } from "./reducedMotion";
 import { polar, SEAT_ANGLES } from "./tableShape";
 
 const EYE_DISTANCE = 3.95;
@@ -17,14 +18,15 @@ export function SeatCamera({ seat }: { seat: number }) {
   const current = useRef({ turn: 0, nod: 0 });
 
   useEffect(() => {
-    const reducedMotion = window.matchMedia("(prefers-reduced-motion: reduce)");
     // The interface covers the canvas, so listen on the window.
     function look({ clientX, clientY }: PointerEvent) {
       const x = (clientX / window.innerWidth) * 2 - 1;
       const y = (clientY / window.innerHeight) * 2 - 1;
-      wanted.current = reducedMotion.matches
-        ? { turn: 0, nod: 0 }
-        : { turn: -MAX_TURN * ease(x), nod: -MAX_NOD * ease(y) };
+      const isStill = prefersReducedMotion();
+      const turn = isStill ? 0 : -MAX_TURN * ease(x);
+      const nod = isStill ? 0 : -MAX_NOD * ease(y);
+      if (turn === wanted.current.turn && nod === wanted.current.nod) return;
+      wanted.current = { turn, nod };
       invalidate();
     }
     window.addEventListener("pointermove", look);

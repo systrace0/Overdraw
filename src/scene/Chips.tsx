@@ -49,9 +49,9 @@ export function Chips({ seat }: { seat: number }) {
   return (
     <>
       <Tray />
-      <Stack position={polar(angle + 0.24, 1.95)} count={9} color={COLORS.red} />
-      <Stack position={polar(angle + 0.33, 1.9)} count={6} color={COLORS.olive} />
-      <Stack position={polar(angle + 0.27, 1.76)} count={4} color={COLORS.black} />
+      <Stack position={polar(angle + 0.4, 1.95)} count={9} color={COLORS.red} />
+      <Stack position={polar(angle + 0.49, 1.92)} count={6} color={COLORS.olive} />
+      <Stack position={polar(angle + 0.43, 1.77)} count={4} color={COLORS.black} />
     </>
   );
 }
