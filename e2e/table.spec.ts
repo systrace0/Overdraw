@@ -443,6 +443,8 @@ test("focus outside the game is left alone", async ({ page }) => {
 // The clock is paused, so each step shows one moment of the playback.
 test.describe("with animations", () => {
   test.use({ contextOptions: { reducedMotion: "no-preference" } });
+  // CI draws every animated picture without a GPU, which takes long.
+  test.describe.configure({ timeout: 90_000 });
 
   const EVENT_PAUSE_MS = 380;
 
