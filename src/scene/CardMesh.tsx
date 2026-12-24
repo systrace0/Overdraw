@@ -14,6 +14,9 @@ const EDGE = "#cbb98f";
 const FLOAT_FRAME_MS = 50;
 let floatTimer: ReturnType<typeof setTimeout> | undefined;
 let redraw: () => void;
+/** A floating card always trails a little behind its place. In world units and radians. */
+const FLOAT_LAG = { distance: 0.004, angle: 0.02 };
+const ARRIVED = { distance: 0.001, angle: 0.005 };
 /** How far a marked card rises. */
 const LIFT = 0.06;
 
@@ -64,8 +67,10 @@ export function CardMesh(props: CardMeshProps) {
     quaternion.slerp(target.rotation, share);
     scale.lerp({ x: target.scale, y: target.scale, z: target.scale }, share);
 
+    const limit = isFloating ? FLOAT_LAG : ARRIVED;
     const isThere =
-      position.distanceTo(target.position) < 0.001 && quaternion.angleTo(target.rotation) < 0.005;
+      position.distanceTo(target.position) < limit.distance &&
+      quaternion.angleTo(target.rotation) < limit.angle;
     if (isStill) return;
     if (!isThere) invalidate();
     else if (isFloating) invalidateLater(invalidate);

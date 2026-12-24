@@ -113,6 +113,44 @@ ul {
   cursor: default;
 }
 
+/* Home screen and pause menu */
+
+.app canvas,
+.screen {
+  transition: filter 0.25s;
+}
+
+.app-blurred canvas,
+.app-blurred .screen {
+  filter: blur(calc(1.4 * var(--px))) brightness(0.62);
+}
+
+.menu {
+  position: absolute;
+  inset: 0;
+  z-index: 4;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: calc(8 * var(--px));
+}
+
+.menu .plate {
+  min-width: calc(150 * var(--px));
+  box-sizing: border-box;
+}
+
+.menu h1,
+.menu h2 {
+  margin-bottom: calc(14 * var(--px));
+  filter: drop-shadow(0 0 calc(7 * var(--px)) #b3200f);
+}
+
+.menu-home h1 {
+  margin-bottom: calc(34 * var(--px));
+}
+
 /* Table */
 
 .title {
@@ -452,11 +490,14 @@ ul {
 
 /* Help */
 
-.help {
+.top-right {
   position: absolute;
   z-index: 3;
   top: calc(8 * var(--px));
   right: calc(12 * var(--px));
+  display: flex;
+  align-items: flex-start;
+  gap: calc(5 * var(--px));
 }
 
 .help summary {
@@ -466,6 +507,8 @@ ul {
 }
 
 .help-page {
+  position: absolute;
+  right: 0;
   display: flex;
   flex-direction: column;
   gap: calc(6 * var(--px));
@@ -488,5 +531,10 @@ ul {
 @media (prefers-reduced-motion: reduce) {
   .joker-triggered > .pixel-image {
     animation: none;
+  }
+
+  .app canvas,
+  .screen {
+    transition: none;
   }
 }

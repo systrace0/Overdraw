@@ -10,6 +10,8 @@ const LOOKS = {
   action: { size: 16, color: "#f6e6c0", depth: 2, slant: 0.14 },
   neon: { size: 20, color: "#ff6a52", shadow: "#5c0f0b", depth: 2, slant: 0.16 },
   announcement: { size: 32, color: "#ff5a42", shadow: "#3f0907", depth: 3, slant: 0.16 },
+  logo: { size: 62, color: "#ff5a42", shadow: "#3f0907", depth: 5, slant: 0.16 },
+  menu: { size: 22, color: "#f6e6c0", depth: 2, slant: 0.14 },
   digits: { size: 26, color: "#ffb04c", shadow: "#5a2306" },
   money: { size: 20, color: "#ffcd68", shadow: "#5a3308", depth: 2 },
   effect: { size: 13, color: "#ffb04c", shadow: "#4a1a05", slant: 0.12 },

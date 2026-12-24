@@ -7,6 +7,7 @@ interface SwapStore {
   /** The card that the pointer or the keyboard focus is on. */
   readonly markedId: string | null;
   toggle(): void;
+  cancel(): void;
   mark(cardId: string | null): void;
   swap(cardId: string): void;
 }
@@ -16,6 +17,7 @@ export const useSwapStore = create<SwapStore>()((set, get) => ({
   isChoosing: false,
   markedId: null,
   toggle: () => set(({ isChoosing }) => ({ isChoosing: !isChoosing, markedId: null })),
+  cancel: () => set({ isChoosing: false, markedId: null }),
   mark: (markedId) => set({ markedId }),
   swap(cardId) {
     if (!get().isChoosing) return;

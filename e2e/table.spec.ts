@@ -20,7 +20,7 @@ function play(seed: string, ...actions: Action[]): GameState {
 
 /** Compares everything the player sees at a table with the engine. */
 async function expectTable(page: Page, state: GameState) {
-  await expect(page.getByText(`Tisch ${state.tableNumber} von 3`)).toBeVisible();
+  await expect(page.getByText(`Tisch ${state.tableNumber} von 3`, { exact: true })).toBeVisible();
   await expectCash(page, state);
   await expect(page.getByTestId("score")).toHaveText(`${state.score} / ${state.targetScore}`);
   await expect(page.getByText(`Übrige Hände: ${state.handsLeft}`)).toBeVisible();
