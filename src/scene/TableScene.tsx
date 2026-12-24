@@ -1,28 +1,34 @@
 import { Canvas } from "@react-three/fiber";
+import { Chips } from "./Chips";
+import { Dither } from "./Dither";
 import { Lamp } from "./Lamp";
+import { Room } from "./Room";
+import { SeatCamera } from "./SeatCamera";
 import { Table } from "./Table";
 
-const ROOM_COLOR = "#0b0807";
+const DARKNESS = "#050302";
+/** Solo play uses the second seat from the left. */
+const OWN_SEAT = 1;
+const EMPTY_SEATS = [0, 2, 3];
 
 export default function TableScene() {
   return (
     <Canvas
       shadows="percentage"
-      // Nothing moves yet, so render only when something changes.
+      // Render only when something changes: the camera, a setting or the window size.
       frameloop="demand"
       dpr={[1, 2]}
-      camera={{ position: [0, 3.1, 4.6], fov: 45 }}
-      onCreated={({ camera }) => camera.lookAt(0, 0.4, 0)}
+      camera={{ fov: 50 }}
     >
-      <color attach="background" args={[ROOM_COLOR]} />
-      <fog attach="fog" args={[ROOM_COLOR, 5, 12]} />
-      <hemisphereLight args={["#5a4a63", "#1a100b", 0.5]} />
+      <color attach="background" args={[DARKNESS]} />
+      <fog attach="fog" args={[DARKNESS, 4.5, 10]} />
+      <hemisphereLight args={["#7d7280", "#3a2a20", 0.9]} />
       <Lamp />
       <Table />
-      <mesh rotation-x={-Math.PI / 2} position-y={-1.6} receiveShadow>
-        <planeGeometry args={[30, 30]} />
-        <meshStandardMaterial color="#2a1a12" roughness={0.9} />
-      </mesh>
+      <Chips seat={OWN_SEAT} />
+      <Room emptySeats={EMPTY_SEATS} />
+      <SeatCamera seat={OWN_SEAT} />
+      <Dither />
     </Canvas>
   );
 }

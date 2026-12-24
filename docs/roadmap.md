@@ -24,12 +24,13 @@ Each milestone ends with a review by the project owner before the next one start
 
 ## M3: Playable vertical slice
 
-- [ ] Half-round blackjack table with a dummy dealer, floating cards and lamp lighting
-- [ ] Seated camera that can look slightly to the sides
+- [x] Half-round blackjack table with lamp lighting
+- [x] Seated camera that can look slightly to the sides
+- [ ] Dummy dealer and floating cards
 - [ ] First card art in pixel and dither style
-- [ ] HUD, shop, and win and loss screens
+- [ ] Large interface in the look of the game, with the same dither: table, shop, win and loss
 - [ ] Main pixel font and announcements
-- [ ] First version of the dither effect in the style of Buckshot Roulette, with a strength setting
+- [x] First version of the dither effect in the style of Buckshot Roulette, with a strength setting
 - [ ] Preview deployment
 
 **Gate: playtest.** Decide what stays, changes or goes before adding content.

@@ -170,9 +170,12 @@ It can be used once per shop visit and cannot be undone.
   comfortable for long sessions.
 - **Not low-poly:** smooth geometry and proper lighting. The retro feel comes from
   post-processing, not from crude models. No vertex wobble or texture warping.
-- **Readability wins:** dithering applies to the 3D scene only. UI text stays crisp. Card ranks
-  and suits must be readable at a glance; if an effect harms that, reduce the effect.
-- **Settings:** dither strength (including off) and reduced motion.
+- **One look for everything:** the big pixels and the dither apply to the whole game, so also to
+  cards, text and buttons. Nothing looks like a web page on top of a 3D scene.
+- **Readability wins:** card ranks, suits and numbers must be readable at a glance. Make them larger
+  before reducing the effect.
+- **Settings:** dither strength (off, light or strong, which is the default). Reduced motion follows
+  the setting of the operating system and also keeps the camera still.
 - All names, art, audio and text are original. Balatro inspires the structure only.
 
 ### Style reference: Buckshot Roulette
@@ -202,12 +205,13 @@ The reference is an old saloon blackjack table, seen from behind the player's se
 - Worn dark red felt, a wooden rim, and curved lettering printed on the felt
 - A marked circle in front of each seat, chip stacks and a wooden chip tray
 - A dealer who stays partly in shadow, so that hands and cards draw the attention
-- Solo play uses one seat. The other three stay empty until multiplayer.
+- Solo play uses one seat, the second from the left. The other three stay empty until multiplayer.
 
 ### Camera, characters and cards
 
 - **Camera:** seen from the player's seat and pointed at the cards. The player can look a little to
-  the sides, toward the other seats, but cannot turn around.
+  the sides, toward the other seats, but cannot turn around. The view follows the pointer: hardly
+  near the center, more toward the edges of the screen.
 - **Cards** float in the air in front of their owner. Characters never have to hold them, so no
   hand animation is needed.
 - **Characters:** the dealer and the players start as simple dummies that are easy to replace. The
@@ -217,6 +221,9 @@ The reference is an old saloon blackjack table, seen from behind the player's se
 
 ### Interface
 
+- **Part of the game world:** the interface is large and has its own character. Show things as
+  objects where possible, such as cards, chips, coins and signs, instead of lines of plain text.
+  The plain interface from M2 is only a placeholder.
 - **Player list, bottom left:** one row per player with the name, the main value and a short
   status such as "Thinking...". No portraits. Solo shows a single row. Which value matters most
   is decided once the game is playable.

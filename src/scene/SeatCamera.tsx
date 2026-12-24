@@ -1,0 +1,58 @@
+import { useFrame, useThree } from "@react-three/fiber";
+import { useEffect, useRef } from "react";
+import { MathUtils, Vector3 } from "three";
+import { polar, SEAT_ANGLES } from "./tableShape";
+
+const EYE_DISTANCE = 3.95;
+const EYE_HEIGHT = 1.75;
+const TARGET = new Vector3(0, 0.42, 0);
+/** In radians. Enough to see the other seats, but not to turn around. */
+const MAX_TURN = 0.3;
+const MAX_NOD = 0.08;
+
+/** Sits at one seat, faces the dealer, and turns slightly toward the pointer. */
+export function SeatCamera({ seat }: { seat: number }) {
+  const invalidate = useThree((state) => state.invalidate);
+  const wanted = useRef({ turn: 0, nod: 0 });
+  const current = useRef({ turn: 0, nod: 0 });
+
+  useEffect(() => {
+    const reducedMotion = window.matchMedia("(prefers-reduced-motion: reduce)");
+    // The interface covers the canvas, so listen on the window.
+    function look({ clientX, clientY }: PointerEvent) {
+      const x = (clientX / window.innerWidth) * 2 - 1;
+      const y = (clientY / window.innerHeight) * 2 - 1;
+      wanted.current = reducedMotion.matches
+        ? { turn: 0, nod: 0 }
+        : { turn: -MAX_TURN * ease(x), nod: -MAX_NOD * ease(y) };
+      invalidate();
+    }
+    window.addEventListener("pointermove", look);
+    return () => window.removeEventListener("pointermove", look);
+  }, [invalidate]);
+
+  useFrame(({ camera }, delta) => {
+    const now = current.current;
+    // After a break without frames, delta would be huge.
+    const step = Math.min(delta, 0.05);
+    now.turn = MathUtils.damp(now.turn, wanted.current.turn, 4, step);
+    now.nod = MathUtils.damp(now.nod, wanted.current.nod, 4, step);
+
+    camera.position.set(...polar(SEAT_ANGLES[seat] ?? 0, EYE_DISTANCE, EYE_HEIGHT));
+    camera.lookAt(TARGET);
+    camera.rotateOnWorldAxis(UP, now.turn);
+    camera.rotateX(now.nod);
+
+    const rest = Math.abs(now.turn - wanted.current.turn) + Math.abs(now.nod - wanted.current.nod);
+    if (rest > 0.0005) invalidate();
+  });
+
+  return null;
+}
+
+const UP = new Vector3(0, 1, 0);
+
+/** Hardly moves near the center, where the player clicks, and more toward the edges. */
+function ease(value: number): number {
+  return 0.25 * value + 0.75 * value ** 3;
+}
