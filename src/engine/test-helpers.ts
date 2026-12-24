@@ -1,5 +1,26 @@
+import { applyAction, type Action, type GameEvent } from "./actions";
 import type { Card, Rank } from "./cards";
 import { createInitialState, type GameState, type Participant } from "./state";
+
+/** Applies all actions, which must be valid. Returns the state and the events of the last one. */
+export function play(start: GameState, ...actions: Action[]) {
+  let state = start;
+  let events: readonly GameEvent[] = [];
+  for (const action of actions) {
+    const result = applyAction(state, action);
+    if (!result.ok) throw new Error(`${action.type}: ${result.reason}`);
+    ({ state, events } = result);
+  }
+  return { state, events };
+}
+
+export function eventTypes(events: readonly GameEvent[]) {
+  return events.map((event) => event.type);
+}
+
+export function sortedIds(cards: readonly Card[]) {
+  return cards.map((card) => card.id).sort();
+}
 
 /** Cards with the ids `player-0`, `player-1` and so on, in the given order. */
 export function createTestCards(owner: Participant, ranks: readonly Rank[]): Card[] {

@@ -40,7 +40,11 @@ export function applyEvent(view: TableView, event: GameEvent): TableView {
     case "deckReshuffled":
     case "bust":
     case "tableCleared":
-    case "tableLost":
+    case "runWon":
+    case "runLost":
+    case "shopEntered":
+    case "cardRemoved":
+    case "tableStarted":
       return view;
   }
 }

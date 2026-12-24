@@ -12,7 +12,7 @@ export function GameScreen() {
   const [isSwapping, setIsSwapping] = useState(false);
 
   const dealerCards = view.dealerCards.map(({ card, faceDown }) => (faceDown ? null : card));
-  const isTableOver = game.phase === "tableCleared" || game.phase === "tableLost";
+  const isTableOver = game.phase === "tableCleared" || game.phase === "runLost";
 
   function swap(cardId: string) {
     setIsSwapping(false);

@@ -33,7 +33,7 @@ for (const seed of ["table-1", "table-2", "table-3"]) {
     await expect(page.locator("canvas")).toBeVisible();
     let state = createInitialState(seed);
 
-    while (getAllowedActions(state).length > 0) {
+    while (getAllowedActions(state).includes("deal")) {
       await page.getByRole("button", { name: "Deal" }).click();
       state = advance(state, { type: "deal" });
       if (state.phase === "playerTurn") {

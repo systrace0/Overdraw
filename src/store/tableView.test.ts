@@ -8,7 +8,7 @@ describe("applyEvent", () => {
     for (let seed = 0; seed < 100; seed++) {
       let state = createInitialState(`view-${seed}`);
       let view = EMPTY_TABLE;
-      for (let turn = 0; getAllowedActions(state).length > 0; turn++) {
+      for (let turn = 0; state.phase === "waitingForDeal" || state.phase === "playerTurn"; turn++) {
         const allowed = getAllowedActions(state);
         const type = allowed[(seed + turn) % allowed.length];
         const cardId = state.hand?.playerCards[0]?.id ?? "";

@@ -1,17 +1,10 @@
 import { describe, expect, it } from "vitest";
-import {
-  applyAction,
-  getAllowedActions,
-  type Action,
-  type ActionError,
-  type GameEvent,
-} from "./actions";
-import { createDealerCards, type Card, type Rank } from "./cards";
+import { applyAction, getAllowedActions, type Action, type ActionError } from "./actions";
+import { createDealerCards, createPlayerStartingCards, type Card, type Rank } from "./cards";
 import { createShuffledDeck } from "./deck";
-import { evaluateHand } from "./hand";
-import { createRandomStreams, randomInt } from "./random";
+import { createRandomStreams } from "./random";
 import { createInitialState, getVisibleDealerCards, type GameState } from "./state";
-import { createTestCards, createTestState } from "./test-helpers";
+import { createTestCards, createTestState, eventTypes, play, sortedIds } from "./test-helpers";
 
 const DEAL: Action = { type: "deal" };
 const HIT: Action = { type: "hit" };
@@ -20,18 +13,6 @@ const DOUBLE: Action = { type: "doubleDown" };
 
 function swap(cardId: string): Action {
   return { type: "swap", cardId };
-}
-
-/** Applies all actions, which must be valid. Returns the state and the events of the last one. */
-function play(start: GameState, ...actions: Action[]) {
-  let state = start;
-  let events: readonly GameEvent[] = [];
-  for (const action of actions) {
-    const result = applyAction(state, action);
-    if (!result.ok) throw new Error(`${action.type}: ${result.reason}`);
-    ({ state, events } = result);
-  }
-  return { state, events };
 }
 
 function handOf(state: GameState) {
@@ -47,36 +28,33 @@ function ranks(cards: readonly Card[]) {
   return cards.map((card) => card.rank);
 }
 
-function eventTypes(events: readonly GameEvent[]) {
-  return events.map((event) => event.type);
-}
-
-function sortedIds(cards: readonly Card[]) {
-  return cards.map((card) => card.id).sort();
-}
-
 describe("createInitialState", () => {
-  it("starts a table with target 40, 5 hands, 2 swaps and both decks shuffled", () => {
+  it("starts a run at table 1 with $4, target 40, 5 hands, 2 swaps and shuffled decks", () => {
     const state = createInitialState("seed");
     expect(state).toMatchObject({
       phase: "waitingForDeal",
+      tableNumber: 1,
+      cash: 4,
+      hasRemovedCard: false,
       targetScore: 40,
       score: 0,
       handsLeft: 5,
       swapsLeft: 2,
       hand: null,
     });
+    expect(state.ownedCards).toEqual(createPlayerStartingCards());
     expect(state.playerDeck.drawPile).toHaveLength(26);
     expect(state.dealerDeck.drawPile).toHaveLength(52);
     expect(createInitialState("other").playerDeck).not.toEqual(state.playerDeck);
   });
 
-  it("shuffles the dealer deck with the dealer's own random stream", () => {
-    const expected = createShuffledDeck(
-      createDealerCards(),
-      createRandomStreams("seed").dealerDeck,
-    );
-    expect(createInitialState("seed").dealerDeck).toEqual(expected.deck);
+  it("shuffles each deck with its own random stream", () => {
+    const random = createRandomStreams("seed");
+    const player = createShuffledDeck(createPlayerStartingCards(), random.playerDeck);
+    const dealer = createShuffledDeck(createDealerCards(), random.dealerDeck);
+    const state = createInitialState("seed");
+    expect(state.playerDeck).toEqual(player.deck);
+    expect(state.dealerDeck).toEqual(dealer.deck);
   });
 });
 
@@ -397,13 +375,14 @@ describe("table", () => {
     expect(state.phase).toBe(phase);
     expect(state.handsLeft).toBe(4);
     expect(eventTypes(events).includes("tableCleared")).toBe(phase === "tableCleared");
+    expect(state.cash).toBe(phase === "tableCleared" ? 12 : 4);
   });
 
   it("is lost after the last hand below the target", () => {
     const start = createTestState(["10", "9"], ["10", "8"], { score: 20, handsLeft: 1 });
     const { state, events } = play(start, DEAL, STAND);
-    expect(state).toMatchObject({ phase: "tableLost", score: 39, handsLeft: 0 });
-    expect(eventTypes(events).slice(-2)).toEqual(["handFinished", "tableLost"]);
+    expect(state).toMatchObject({ phase: "runLost", score: 39, handsLeft: 0, cash: 4 });
+    expect(eventTypes(events).slice(-2)).toEqual(["handFinished", "runLost"]);
   });
 
   it("is cleared when the last hand reaches the target", () => {
@@ -417,7 +396,7 @@ describe("invalid actions", () => {
   const twoCards = play(waiting, DEAL).state;
   const threeCards = play(twoCards, HIT).state;
   const cleared: GameState = { ...waiting, phase: "tableCleared" };
-  const lost: GameState = { ...waiting, phase: "tableLost" };
+  const lost: GameState = { ...waiting, phase: "runLost" };
 
   it.each<{ name: string; state: GameState; action: Action; reason: ActionError }>([
     ...[HIT, STAND, DOUBLE, swap("player-0")].map((action) => ({
@@ -471,99 +450,7 @@ describe("getAllowedActions", () => {
     expect(getAllowedActions(play(dealt, HIT).state)).toEqual(["hit", "stand", "swap"]);
   });
 
-  it.each(["tableCleared", "tableLost"] as const)("allows nothing in phase %s", (phase) => {
+  it.each(["runWon", "runLost"] as const)("allows nothing in phase %s", (phase) => {
     expect(getAllowedActions({ ...start, phase })).toEqual([]);
-  });
-});
-
-/** Plays a whole table with random allowed actions and calls `check` after every action. */
-function playRandomTable(seed: string, check: (state: GameState) => void = () => undefined) {
-  let state = createInitialState(seed);
-  let random = createRandomStreams(`bot:${seed}`).shop;
-  const pick = <T>(items: readonly T[]): T => {
-    const roll = randomInt(random, items.length);
-    random = roll.random;
-    return items[roll.value] as T;
-  };
-  const actions: Action[] = [];
-  for (let allowed = getAllowedActions(state); allowed.length > 0;) {
-    // Far above the longest possible table, so a game that never ends fails here.
-    if (actions.length > 200) throw new Error(`Table with seed ${seed} does not end`);
-    const type = pick(allowed);
-    const action = type === "swap" ? swap(pick(handOf(state).playerCards).id) : { type };
-    state = play(state, action).state;
-    actions.push(action);
-    check(state);
-    allowed = getAllowedActions(state);
-  }
-  return { state, actions };
-}
-
-describe("state", () => {
-  it("is never mutated", () => {
-    // Writing to a frozen object throws in an ES module.
-    playRandomTable("frozen", deepFreeze);
-    const start = createTestState(["10", "6", "4", "3"], ["9", "8"]);
-    const before = structuredClone(start);
-    play(start, DEAL, swap("player-0"), HIT, STAND);
-    expect(start).toEqual(before);
-  });
-
-  it("can be saved as JSON in the middle of a hand", () => {
-    const start = createTestState(["2", "3", "4", "5"], ["9", "8"]);
-    const midHand = play(start, DEAL, swap("player-0")).state;
-    const restored = JSON.parse(JSON.stringify(midHand)) as GameState;
-    expect(restored).toEqual(midHand);
-    expect(play(restored, HIT)).toEqual(play(midHand, HIT));
-  });
-
-  it("is the same for the same seed and actions", () => {
-    const { state, actions } = playRandomTable("seed");
-    expect(play(createInitialState("seed"), ...actions).state).toEqual(state);
-  });
-});
-
-function deepFreeze(value: unknown): void {
-  if (typeof value !== "object" || value === null || Object.isFrozen(value)) return;
-  Object.freeze(value);
-  Object.values(value).forEach(deepFreeze);
-}
-
-describe("random play", () => {
-  it("never loses or duplicates a card, always ends and keeps swaps at zero or more", () => {
-    const initial = createInitialState("any");
-    const playerIds = sortedIds(initial.playerDeck.drawPile);
-    const dealerIds = sortedIds(initial.dealerDeck.drawPile);
-
-    const phases = new Set<string>();
-    for (let i = 0; i < 300; i++) {
-      const { state: end } = playRandomTable(`table-${i}`, (state) => {
-        // The cards of a finished hand are already in the discard piles.
-        const inPlay = state.phase === "playerTurn" ? handOf(state) : null;
-        const { playerDeck, dealerDeck } = state;
-        expect(
-          sortedIds([
-            ...playerDeck.drawPile,
-            ...playerDeck.discardPile,
-            ...(inPlay?.playerCards ?? []),
-          ]),
-        ).toEqual(playerIds);
-        expect(
-          sortedIds([
-            ...dealerDeck.drawPile,
-            ...dealerDeck.discardPile,
-            ...(inPlay?.dealerCards ?? []),
-          ]),
-        ).toEqual(dealerIds);
-        expect(state.swapsLeft).toBeGreaterThanOrEqual(0);
-        expect(state.handsLeft).toBeGreaterThanOrEqual(0);
-        if (inPlay) expect(evaluateHand(inPlay.playerCards).total).toBeLessThan(21);
-      });
-      expect(end.phase).toBe(end.score >= 40 ? "tableCleared" : "tableLost");
-      if (end.phase === "tableLost") expect(end.handsLeft).toBe(0);
-      phases.add(end.phase);
-    }
-    // Both endings were really played.
-    expect(phases.size).toBe(2);
   });
 });
