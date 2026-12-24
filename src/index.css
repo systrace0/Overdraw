@@ -14,11 +14,23 @@ body {
   inset: 0;
 }
 
-.title {
+.screen {
   position: absolute;
-  inset: 0 0 auto;
-  padding: 1.5rem;
-  pointer-events: none;
+  inset: 0;
+  min-height: 600px;
+}
+
+.title,
+.players,
+.help,
+.seed,
+.controls {
+  position: absolute;
+}
+
+.title {
+  top: 1.5rem;
+  left: 1.5rem;
 }
 
 .title h1 {
@@ -30,4 +42,196 @@ body {
 .title p {
   margin: 0.25rem 0 0;
   color: #b8a486;
+}
+
+/* Hands */
+
+.hands {
+  position: absolute;
+  inset: 16% 0 22%;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: space-between;
+}
+
+.hand {
+  min-height: 9rem;
+}
+
+.cards {
+  display: flex;
+  justify-content: center;
+  gap: 0.6rem;
+  min-height: 7rem;
+}
+
+.total {
+  margin: 0.5rem 0 0;
+  text-align: center;
+  font-size: 1.15rem;
+  text-shadow: 0 1px 4px #000;
+}
+
+.card {
+  box-sizing: border-box;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  width: 5rem;
+  height: 7rem;
+  border: 1px solid #a8946f;
+  border-radius: 0.4rem;
+  background: #efe3cb;
+  font: inherit;
+  line-height: 1.1;
+  box-shadow: 0 6px 14px rgb(0 0 0 / 55%);
+}
+
+.card-slot {
+  animation: deal 0.22s ease-out;
+}
+
+.card-rank {
+  font-size: 2rem;
+  font-weight: bold;
+}
+
+.card-suit {
+  font-size: 1.9rem;
+}
+
+.card-red {
+  color: #a81f1f;
+}
+
+.card-black {
+  color: #1c1715;
+}
+
+.card-back {
+  border: 0.35rem solid #efe3cb;
+  background: repeating-linear-gradient(45deg, #6d1f22 0 6px, #541619 6px 12px);
+}
+
+.card-pickable {
+  cursor: pointer;
+  outline: 2px solid #ffb765;
+}
+
+.card-pickable:hover,
+.card-pickable:focus-visible {
+  transform: translateY(-0.5rem);
+}
+
+@keyframes deal {
+  from {
+    opacity: 0;
+    transform: translateY(-1.5rem);
+  }
+}
+
+.outcome {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  min-height: 3.5rem;
+  text-shadow: 0 2px 6px #000;
+}
+
+.outcome strong {
+  color: #ff5a4d;
+  font-size: 1.9rem;
+}
+
+/* Interface */
+
+.players {
+  bottom: 1.5rem;
+  left: 1.5rem;
+}
+
+.player {
+  display: flex;
+  flex-direction: column;
+  gap: 0.15rem;
+  padding: 0.75rem 1rem;
+  background: rgb(0 0 0 / 55%);
+}
+
+.player strong {
+  font-size: 1.6rem;
+}
+
+.player-status {
+  color: #b8a486;
+}
+
+.controls {
+  bottom: 1.5rem;
+  left: 50%;
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: center;
+  gap: 0.6rem;
+  width: 32rem;
+  transform: translateX(-50%);
+}
+
+.controls p,
+.controls h2 {
+  width: 100%;
+  margin: 0;
+  text-align: center;
+}
+
+.controls button {
+  padding: 0.65rem 1.2rem;
+  border: 1px solid #8a6a3e;
+  border-radius: 0.3rem;
+  background: #2b1c12;
+  color: inherit;
+  font: inherit;
+  cursor: pointer;
+}
+
+.controls button:hover:enabled {
+  background: #4a2f1b;
+}
+
+.controls button:disabled {
+  opacity: 0.4;
+  cursor: default;
+}
+
+.help {
+  top: 1.5rem;
+  right: 1.5rem;
+  width: 19rem;
+  padding: 0.6rem 1rem;
+  background: rgb(0 0 0 / 65%);
+}
+
+.help summary {
+  cursor: pointer;
+}
+
+.help ul {
+  padding-left: 1.1rem;
+  line-height: 1.45;
+}
+
+.seed {
+  right: 1.5rem;
+  bottom: 1.5rem;
+  margin: 0;
+  color: #8d7c63;
+  font-size: 0.85rem;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .card-slot {
+    animation: none;
+  }
 }

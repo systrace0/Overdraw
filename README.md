@@ -3,7 +3,7 @@
 A blackjack roguelike for the browser: bend the rules of every table with jokers and a deck you
 shape yourself.
 
-**Status:** early development. There is a placeholder scene, but nothing to play yet.
+**Status:** early development. One blackjack table is playable, without jokers or a shop.
 
 ## Run it locally
 
