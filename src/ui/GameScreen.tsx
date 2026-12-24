@@ -1,6 +1,7 @@
 import { useRef } from "react";
 import { TABLE_COUNT } from "../engine/state";
 import { useGameStore } from "../store/gameStore";
+import { formatCash } from "./format";
 import { ScoringHelp } from "./ScoringHelp";
 import { Shop } from "./Shop";
 import { TableScreen } from "./TableScreen";
@@ -17,8 +18,10 @@ export function GameScreen() {
       <header className="title">
         <h1>Overdraw</h1>
         <p>
-          Table {game.tableNumber} of {TABLE_COUNT}
-          {isInShop ? " cleared" : `: reach ${game.targetScore} points before you run out of hands`}
+          Tisch {game.tableNumber} von {TABLE_COUNT}
+          {isInShop
+            ? " geschafft"
+            : `: Hol ${game.targetScore} Punkte, bevor dir die Hände ausgehen`}
         </p>
       </header>
 
@@ -34,17 +37,18 @@ export function GameScreen() {
 
       <aside className="players">
         <div className="player">
-          <span>You</span>
+          <span>Du</span>
           {!isInShop && (
             <strong data-testid="score">
               {view.score} / {game.targetScore}
             </strong>
           )}
-          <span data-testid="cash">Cash: ${game.cash}</span>
+          <span data-testid="cash">{formatCash(game.cash)}</span>
           {!isInShop && (
-            <span className="player-status">
-              Hands left: {game.handsLeft} · Swaps left: {game.swapsLeft}
-            </span>
+            <>
+              <span className="player-status">Übrige Hände: {game.handsLeft}</span>
+              <span className="player-status">Übrige Tausche: {game.swapsLeft}</span>
+            </>
           )}
         </div>
       </aside>

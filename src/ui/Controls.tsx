@@ -2,9 +2,9 @@ import { getAllowedActions, type ActionType } from "../engine/actions";
 import { useGameStore } from "../store/gameStore";
 
 const TURN_BUTTONS = [
-  { type: "hit", label: "Hit" },
-  { type: "stand", label: "Stand" },
-  { type: "doubleDown", label: "Double down" },
+  { type: "hit", label: "Karte" },
+  { type: "stand", label: "Halten" },
+  { type: "doubleDown", label: "Verdoppeln" },
 ] as const;
 
 interface ControlsProps {
@@ -17,9 +17,9 @@ export function Controls({ isSwapping, onToggleSwap }: ControlsProps) {
   const allowed: readonly ActionType[] = isPlaying ? [] : getAllowedActions(game);
   const isBetweenHands = game.phase === "waitingForDeal";
 
-  let prompt = isBetweenHands ? "Ready for the next hand?" : "Your turn";
+  let prompt = isBetweenHands ? "Bereit für die nächste Hand?" : "Du bist dran";
   if (isPlaying) prompt = "…";
-  if (isSwapping) prompt = "Pick a card to replace";
+  if (isSwapping) prompt = "Welche Karte willst du tauschen?";
 
   return (
     <div className="controls">
@@ -30,7 +30,7 @@ export function Controls({ isSwapping, onToggleSwap }: ControlsProps) {
           disabled={!allowed.includes("deal")}
           onClick={() => act({ type: "deal" })}
         >
-          Deal
+          Austeilen
         </button>
       ) : (
         <>
@@ -45,7 +45,7 @@ export function Controls({ isSwapping, onToggleSwap }: ControlsProps) {
             </button>
           ))}
           <button type="button" disabled={!allowed.includes("swap")} onClick={onToggleSwap}>
-            {isSwapping ? "Cancel swap" : `Swap (${game.swapsLeft})`}
+            {isSwapping ? "Abbrechen" : `Tauschen (${game.swapsLeft})`}
           </button>
         </>
       )}

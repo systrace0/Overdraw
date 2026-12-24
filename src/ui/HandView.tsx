@@ -28,7 +28,7 @@ export function HandView({ name, label, cards, onPick }: HandViewProps) {
       <p className="total">
         {name}
         {visible.length > 0 && `: ${total}`}
-        {isSoft && total < 21 && " (soft)"}
+        {isSoft && total < 21 && " (Ass als 11)"}
         {visible.length < cards.length && " + ?"}
       </p>
     </div>

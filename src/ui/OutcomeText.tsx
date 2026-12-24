@@ -1,4 +1,5 @@
 import type { HandOutcome } from "../engine/state";
+import { formatNumber } from "./format";
 
 export function OutcomeText({ outcome, isBust }: { outcome: HandOutcome | null; isBust: boolean }) {
   return (
@@ -8,7 +9,7 @@ export function OutcomeText({ outcome, isBust }: { outcome: HandOutcome | null; 
           <strong>{describe(outcome, isBust)}</strong>
           {outcome.score > 0 && (
             <span>
-              {outcome.chips} chips × {outcome.mult} = +{outcome.score}
+              {outcome.chips} Chips × {formatNumber(outcome.mult)} = +{outcome.score}
             </span>
           )}
         </>
@@ -18,8 +19,8 @@ export function OutcomeText({ outcome, isBust }: { outcome: HandOutcome | null; 
 }
 
 function describe({ result, isNatural }: HandOutcome, isBust: boolean): string {
-  if (isBust) return "Bust";
-  if (result === "push") return "Push";
-  if (result === "loss") return "Dealer wins";
-  return isNatural ? "Blackjack!" : "You win";
+  if (isBust) return "Überkauft";
+  if (result === "push") return "Unentschieden";
+  if (result === "loss") return "Dealer gewinnt";
+  return isNatural ? "Blackjack!" : "Gewonnen";
 }
