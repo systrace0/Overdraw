@@ -15,7 +15,7 @@ Each milestone ends with a review by the project owner before the next one start
 
 ## M2: Engine
 
-- [ ] Seeded randomness, decks and hand evaluation
+- [x] Seeded randomness, decks and hand evaluation
 - [ ] Hand flow: hit, stand, double down, swap, dealer turn
 - [ ] Scoring, tables, run progression and shop
 - [ ] The 5 jokers and 3 table rules of the slice
