@@ -4,14 +4,14 @@ Each milestone ends with a review by the project owner before the next one start
 
 ## M0: Foundation
 
-- [ ] Design doc, agent rules, skills and subagents
+- [x] Design doc, agent rules, skills and subagents
 - [ ] GitHub repository with a protected `main`
 
 ## M1: Project scaffold
 
-- [ ] Vite, React, TypeScript and React Three Fiber setup
-- [ ] ESLint, Prettier, Vitest and Playwright
-- [ ] CI on every pull request
+- [x] Vite, React, TypeScript and React Three Fiber setup
+- [x] ESLint, Prettier, Vitest and Playwright
+- [x] CI on every pull request
 
 ## M2: Engine
 

@@ -1,0 +1,33 @@
+:root {
+  color-scheme: dark;
+  background: #0b0807;
+  color: #f0dfc4;
+  font-family: Georgia, "Times New Roman", serif;
+}
+
+body {
+  margin: 0;
+}
+
+.app {
+  position: fixed;
+  inset: 0;
+}
+
+.title {
+  position: absolute;
+  inset: 0 0 auto;
+  padding: 1.5rem;
+  pointer-events: none;
+}
+
+.title h1 {
+  margin: 0;
+  font-size: 1.75rem;
+  font-weight: normal;
+}
+
+.title p {
+  margin: 0.25rem 0 0;
+  color: #b8a486;
+}
