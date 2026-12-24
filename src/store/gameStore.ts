@@ -17,6 +17,9 @@ interface GameStore {
   readonly view: TableView;
   /** True while events are still being shown. No action is possible until then. */
   readonly isPlaying: boolean;
+  /** Holds the events back, so that nothing happens behind the pause menu. */
+  readonly isPaused: boolean;
+  setPaused(isPaused: boolean): void;
   act(action: Action): void;
   startNewRun(): void;
 }
@@ -32,6 +35,7 @@ export const useGameStore = create<GameStore>()((set, get) => {
     for (const event of events) {
       set(({ view }) => ({ view: applyEvent(view, event) }));
       if (pause > 0 && isVisible(event)) await wait(pause);
+      await untilResumed();
       if (id !== playbackId) return;
     }
     await minimumBlock;
@@ -41,6 +45,8 @@ export const useGameStore = create<GameStore>()((set, get) => {
 
   return {
     ...createRun(readSeedFromUrl() ?? createSeed()),
+    isPaused: false,
+    setPaused: (isPaused) => set({ isPaused }),
     act(action) {
       const { game, view, isPlaying } = get();
       if (isPlaying) return;
@@ -56,6 +62,17 @@ export const useGameStore = create<GameStore>()((set, get) => {
     },
   };
 });
+
+function untilResumed(): Promise<void> {
+  return new Promise((resolve) => {
+    if (!useGameStore.getState().isPaused) return resolve();
+    const stop = useGameStore.subscribe(({ isPaused }) => {
+      if (isPaused) return;
+      stop();
+      resolve();
+    });
+  });
+}
 
 function createRun(seed: string) {
   return { seed, game: createInitialState(seed), view: EMPTY_TABLE, isPlaying: false };

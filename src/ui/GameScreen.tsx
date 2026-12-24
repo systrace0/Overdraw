@@ -26,7 +26,9 @@ export function GameScreen() {
         </div>
       )}
 
-      <div ref={playArea}>{isInShop ? <Shop /> : <TableScreen />}</div>
+      <div ref={playArea} className="play-area">
+        {isInShop ? <Shop /> : <TableScreen />}
+      </div>
 
       <JokerList />
 

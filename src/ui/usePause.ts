@@ -27,9 +27,10 @@ export function usePause(area: RefObject<HTMLElement | null>) {
 
   useEffect(() => {
     if (menu === null && wasOpen.current) {
-      // A new run has none of the old buttons, so it starts at the first one.
       const old = lastFocus.current;
-      const next = old?.isConnected ? old : area.current?.querySelector("button:enabled");
+      const canReturn = old?.isConnected && old !== document.body && !old.matches(":disabled");
+      // While events play there may be no button yet. The focus then follows after the playback.
+      const next = canReturn ? old : area.current?.querySelector(".play-area button:enabled");
       if (next instanceof HTMLElement) next.focus();
     }
     wasOpen.current = menu !== null;

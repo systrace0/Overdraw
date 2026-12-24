@@ -56,3 +56,33 @@ test("leaving the game asks first and then leads to a new run", async ({ page })
   await expect(page.getByRole("button", { name: "Deal" })).toBeEnabled();
   await expect(page.getByRole("button", { name: "Hit" })).toBeHidden();
 });
+
+test("a double click on Spiel verlassen does not answer the question", async ({ page }) => {
+  await page.goto("/?seed=test-1");
+  await page.keyboard.press("Escape");
+  await page.getByRole("button", { name: "Spiel verlassen" }).dblclick();
+  await expect(page.getByRole("alertdialog", { name: "Bist du sicher?" })).toBeVisible();
+});
+
+test.describe("with animations", () => {
+  test.use({ contextOptions: { reducedMotion: "no-preference" } });
+  // CI draws every animated picture without a GPU, which takes long.
+  test.describe.configure({ timeout: 90_000 });
+
+  test("no cards are dealt behind the pause menu", async ({ page }) => {
+    await page.goto("/?seed=test-1");
+    const deal = page.getByRole("button", { name: "Deal" });
+    await deal.focus();
+    await page.keyboard.press("Enter");
+    await page.keyboard.press("Escape");
+    await expect(page.getByRole("dialog", { name: "Pause" })).toBeVisible();
+    const hit = page.getByRole("button", { name: "Hit", includeHidden: true });
+    // Much longer than dealing takes.
+    await page.waitForTimeout(3000);
+    await expect(hit).toHaveCount(0);
+
+    await page.keyboard.press("Escape");
+    await expect(hit).toBeEnabled();
+    await expect(hit).toBeFocused();
+  });
+});

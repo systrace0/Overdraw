@@ -233,7 +233,7 @@ The reference is an old saloon blackjack table, seen from behind the player's se
 - **Home screen:** the title Overdraw and one button, "Deal". Behind it are the empty table and a few
   random floating cards, dimmed and slightly out of focus, so that the menu gets the attention.
 - **Pause:** Escape or the button at the top right opens it over the game, which is dimmed and out of
-  focus in the same way. "Weitermachen" or Escape closes it.
+  focus in the same way. Cards that are being dealt wait until it is closed. "Weitermachen" or Escape closes it.
 - **Leaving:** "Spiel verlassen" asks "Bist du sicher?" first, because the run is lost. It then leads
   to the home screen.
 

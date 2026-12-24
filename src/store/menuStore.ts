@@ -34,3 +34,7 @@ export const useMenuStore = create<MenuStore>()((set) => ({
     set({ menu: "home" });
   },
 }));
+
+useMenuStore.subscribe(({ menu }) => {
+  useGameStore.getState().setPaused(menu === "pause" || menu === "leave");
+});
