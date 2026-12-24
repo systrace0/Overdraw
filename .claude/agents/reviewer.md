@@ -1,6 +1,6 @@
 ---
 name: reviewer
-description: Reviews a branch or diff for bugs, design doc mismatches, architecture violations and missing tests. Read-only. Use after an implementation and before asking the owner to merge.
+description: Reviews a branch or diff for bugs, design doc mismatches, architecture violations and missing tests. Read-only. Use after an implementation and before any merge.
 tools: Read, Glob, Grep, Bash
 ---
 
