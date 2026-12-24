@@ -4,11 +4,12 @@ import { sortCards, SUITS } from "../engine/cards";
 import { getTargetScore } from "../engine/state";
 import { useGameStore } from "../store/gameStore";
 import { CardView } from "./CardView";
+import { formatCard, formatCash } from "./format";
 
 const REMOVAL_ERRORS: Partial<Record<ActionError, string>> = {
-  removalAlreadyUsed: "You already removed a card on this visit.",
-  deckTooSmall: `Your deck cannot go below ${MIN_DECK_SIZE} cards.`,
-  notEnoughCash: `Removing a card costs $${REMOVAL_PRICE}. You do not have enough cash.`,
+  removalAlreadyUsed: "Du hast bei diesem Besuch schon eine Karte entfernt.",
+  deckTooSmall: `Dein Deck braucht mindestens ${MIN_DECK_SIZE} Karten.`,
+  notEnoughCash: `Eine Karte zu entfernen kostet ${formatCash(REMOVAL_PRICE)}. So viel hast du nicht.`,
 };
 
 export function Shop() {
@@ -26,10 +27,10 @@ export function Shop() {
         <h2 id="shop-title">Shop</h2>
         <p role="status">
           {error
-            ? (REMOVAL_ERRORS[error] ?? "You cannot remove a card now.")
-            : `Remove one card from your deck for $${REMOVAL_PRICE}. This cannot be undone.`}
+            ? (REMOVAL_ERRORS[error] ?? "Du kannst gerade keine Karte entfernen.")
+            : `Entferne eine Karte für ${formatCash(REMOVAL_PRICE)} aus deinem Deck. Das ist endgültig.`}
         </p>
-        <h3>Your deck: {cards.length} cards</h3>
+        <h3>Dein Deck: {cards.length} Karten</h3>
         {SUITS.map((suit) => (
           <div key={suit} className="deck-row">
             {cards
@@ -39,7 +40,7 @@ export function Shop() {
                   key={card.id}
                   card={card}
                   onPick={error ? undefined : setChosenId}
-                  pickLabel="Choose"
+                  pickLabel="auswählen"
                   isPicked={card.id === chosenId}
                 />
               ))}
@@ -55,12 +56,12 @@ export function Shop() {
             onClick={() => chosen && act({ type: "removeCard", cardId: chosen.id })}
           >
             {chosen
-              ? `Remove ${chosen.rank} of ${chosen.suit} for $${REMOVAL_PRICE}`
-              : "Choose a card to remove"}
+              ? `${formatCard(chosen)} für ${formatCash(REMOVAL_PRICE)} entfernen`
+              : "Wähle eine Karte zum Entfernen"}
           </button>
         )}
         <button type="button" disabled={isPlaying} onClick={() => act({ type: "leaveShop" })}>
-          Go to table {nextTable} (target {getTargetScore(nextTable)})
+          Weiter zu Tisch {nextTable} (Ziel: {getTargetScore(nextTable)})
         </button>
       </div>
     </>

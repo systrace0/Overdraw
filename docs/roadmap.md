@@ -18,12 +18,15 @@ Each milestone ends with a review by the project owner before the next one start
 - [x] Seeded randomness, decks and hand evaluation
 - [x] Hand flow: hit, stand, double down, swap, dealer turn
 - [x] Scoring, tables, run progression and shop with card removal
-- [ ] The 5 jokers, their offers in the shop, and the 3 table rules of the slice
+- [ ] The 5 jokers and the 3 table rules of the slice
+- [ ] Main shop with joker offers and one respin per visit
 - [ ] Simulation script with a simple bot, to check target scores
 
 ## M3: Playable vertical slice
 
-- [ ] Half-round blackjack table with a simple dealer, cards and lamp lighting
+- [ ] Half-round blackjack table with a dummy dealer, floating cards and lamp lighting
+- [ ] Seated camera that can look slightly to the sides
+- [ ] First card art in pixel and dither style
 - [ ] HUD, shop, and win and loss screens
 - [ ] Main pixel font and announcements
 - [ ] First version of the dither effect, with a strength setting
@@ -40,7 +43,8 @@ Each milestone ends with a review by the project owner before the next one start
 ## M5: Multiplayer
 
 - [ ] Server-authoritative rooms that run the same engine
-- [ ] Up to 4 players at one table
+- [ ] Up to 4 players at one table, with dummy characters
+- [ ] Every player gets their own shop. The next table starts once everyone is ready.
 - [ ] Shared-seed race with a ranking after each table
 - [ ] Sabotage, see below
 
@@ -57,6 +61,25 @@ Not committed. Pick from here after the playtest.
 - Starting decks with different strengths
 - Multiplayer draft, where players pick jokers from a shared shop
 - Betting: stake chips before a hand to raise the risk and the reward
+- English as a second language, only when the owner asks for it
+
+### Shop and economy
+
+- **Pay by performance:** extra Euronen for how a table was played, such as for a blackjack, a win
+  streak, or a score far above the target. Unused hands already pay. Show each part after the table,
+  so that the player learns what pays.
+- **Items that change the shop:** a free respin in the next shop, one more offer, or a discount.
+
+### Trading
+
+The owner wants a way to trade when rich, broke or short of points. Options to try:
+
+- **Sell jokers** in the shop for half their price. The simplest one, and it lets players change
+  their plan.
+- **Bribe the dealer:** pay Euronen at the table for one more hand or swap. Turns money into a
+  chance at points.
+- **Loan from the house:** get Euronen now, but the next target is higher. Helps when broke.
+- **Trade with other players** in the shop, for multiplayer.
 
 ### Sabotage
 

@@ -20,11 +20,11 @@ export function TableScreen() {
   return (
     <>
       <section className="hands">
-        <HandView name="Dealer" label="Dealer hand" cards={dealerCards} />
+        <HandView name="Dealer" label="Hand des Dealers" cards={dealerCards} />
         <OutcomeText outcome={view.outcome} isBust={view.isBust} />
         <HandView
-          name="You"
-          label="Your hand"
+          name="Du"
+          label="Deine Hand"
           cards={view.playerCards}
           onPick={isSwapping ? swap : undefined}
         />

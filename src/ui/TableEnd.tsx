@@ -1,6 +1,7 @@
 import type { Payout } from "../engine/actions";
 import { TABLE_COUNT } from "../engine/state";
 import { useGameStore } from "../store/gameStore";
+import { formatCash } from "./format";
 
 /** Replaces the controls once a table is over. The last hand stays visible above it. */
 export function TableEnd() {
@@ -10,18 +11,18 @@ export function TableEnd() {
     <div className="controls">
       <h2>{TITLES[phase as keyof typeof TITLES]}</h2>
       <p>
-        {phase === "runLost" && `You reached table ${tableNumber} of ${TABLE_COUNT}. `}
-        {phase === "runWon" && `You cleared all ${TABLE_COUNT} tables. `}
-        {score} of {targetScore} points
+        {phase === "runLost" && `Du bist bis Tisch ${tableNumber} von ${TABLE_COUNT} gekommen. `}
+        {phase === "runWon" && `Du hast alle ${TABLE_COUNT} Tische geschafft. `}
+        {score} von {targetScore} Punkten
       </p>
       {view.payout && <p>{describePayout(view.payout)}</p>}
       {phase === "tableCleared" ? (
         <button type="button" disabled={isPlaying} onClick={() => act({ type: "enterShop" })}>
-          Go to the shop
+          Zum Shop
         </button>
       ) : (
         <button type="button" onClick={startNewRun}>
-          New run
+          Neuer Run
         </button>
       )}
     </div>
@@ -29,13 +30,13 @@ export function TableEnd() {
 }
 
 const TITLES = {
-  tableCleared: "Table cleared",
-  runWon: "You win the run",
-  runLost: "The house wins",
+  tableCleared: "Tisch geschafft",
+  runWon: "Run gewonnen",
+  runLost: "Das Haus gewinnt",
 };
 
 function describePayout({ table, unusedHands }: Payout): string {
   return unusedHands > 0
-    ? `Payout: $${table} + $${unusedHands} for unused hands`
-    : `Payout: $${table}`;
+    ? `Auszahlung: ${formatCash(table)} + ${formatCash(unusedHands)} für ungenutzte Hände`
+    : `Auszahlung: ${formatCash(table)}`;
 }
