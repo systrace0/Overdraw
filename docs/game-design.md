@@ -39,18 +39,29 @@ Use these words in code, docs and UI.
 
 ## Playing a hand
 
-- The player and the dealer get two cards each. One dealer card is face down.
+- The player and the dealer get two cards each, dealt in turns starting with the player. The
+  dealer's second card, the hole card, is face down.
 - Number cards count face value, face cards 10, aces 1 or 11.
 - Player actions:
   - **Hit**: draw a card.
   - **Stand**: end your turn.
   - **Double down**: only with two cards. Draw exactly one card, then stand. Mult x2 on a win.
   - **Swap**: discard one of your cards and draw a replacement. 2 swaps per table. Not
-    available after a bust.
-- Going over 21 is a bust and ends the hand at once. Reaching 21 stands automatically.
-- The dealer draws to 16 and stands on every 17.
+    available after a bust. The new card takes the old card's place and can bust the hand. The
+    replacement is drawn before the old card is discarded, so a swap never returns the same card. A
+    two-card hand can still double down after a swap.
+- Going over 21 is a bust and ends the hand at once. Reaching 21 stands automatically, also in
+  the opening hand and after a swap.
+- The hole card is revealed when the player's turn ends. There is no earlier check for a dealer
+  natural.
+- The dealer draws to 16 and stands on every 17, soft 17 included. After a player bust or a
+  player natural, the dealer only reveals the hole card and draws nothing.
 - A natural blackjack is an ace plus a 10-value card in the opening two cards. It beats any
-  other 21. A swap means the hand is no longer a natural.
+  other 21, for the player and the dealer. Two naturals are a push. A swap means the hand is no
+  longer a natural.
+- After a hand, all its cards go to their owners' discard piles.
+- The table is cleared as soon as the target is reached, even with hands left. It is lost when no
+  hands are left and the target is not reached.
 - Split and insurance are not in the slice.
 
 ## Scoring
@@ -64,6 +75,9 @@ Use these words in code, docs and UI.
 | Win with a natural blackjack | Hand total + 10 | 2 |
 | Push | Hand total | 0.5 |
 | Loss or bust | 0 | 0 |
+
+The 10 extra chips apply to wins only, so a push with 21 scores 10. Double down does not change a
+push or a loss.
 
 Order of evaluation: base values, then joker `+chips`, then joker `+mult`, then all `x mult`
 effects (including double down). Jokers resolve left to right within each step. Joker bonuses
