@@ -1,5 +1,6 @@
 import { useMemo } from "react";
 import type { Card } from "../engine/cards";
+import type { HandValue } from "../engine/hand";
 import { evaluateFor } from "../engine/rules";
 import { useGameStore } from "../store/gameStore";
 import { useSwapStore } from "../store/swapStore";
@@ -43,7 +44,7 @@ function DealerHand({ seat }: { seat: number }) {
   const angle = SEAT_ANGLES[seat] ?? 0;
   const left = Math.min(0.24 * cards.length, 1.15) + 0.32;
   const visible = cards.filter(({ faceDown }) => !faceDown).map(({ card }) => card);
-  const total = visible.length > 0 ? `${evaluateFor(game, "dealer", visible).total}` : "";
+  const total = visible.length > 0 ? formatTotal(evaluateFor(game, "dealer", visible)) : "";
   const label = [total, visible.length < cards.length ? "?" : ""].filter(Boolean).join("+");
   return (
     <>
@@ -81,7 +82,9 @@ function OwnHand({ seat }: { seat: number }) {
     [seat],
   );
   const cards: readonly Card[] = view.playerCards;
-  const right = ((cards.length - 1) / 2) * getHeldStep(cards.length) + 0.15;
+  const total = formatTotal(evaluateFor(game, "player", cards));
+  const right =
+    ((cards.length - 1) / 2) * getHeldStep(cards.length) + 0.15 + (total.length > 2 ? 0.05 : 0);
   const [x, , z] = polar(angle, 2.92);
   return (
     <>
@@ -91,18 +94,15 @@ function OwnHand({ seat }: { seat: number }) {
           card={card}
           from={from}
           isFloating
-          getPose={(time) => {
-            const pose = getHeldPose(seat, i, cards.length, time);
-            if (isChoosing && markedId === card.id) pose.position.y += 0.06;
-            return pose;
-          }}
+          isMarked={isChoosing && markedId === card.id}
+          getPose={(time) => getHeldPose(seat, i, cards.length, time)}
           onPick={isChoosing ? () => swap(card.id) : undefined}
           onMark={isChoosing ? (isMarked) => mark(isMarked ? card.id : null) : undefined}
         />
       ))}
       {cards.length > 0 && (
         <PixelLabel
-          text={`${evaluateFor(game, "player", cards).total}`}
+          text={total}
           position={[x + Math.cos(angle) * right, 1.12, z - Math.sin(angle) * right]}
           turn={angle}
           scale={0.0036}
@@ -115,6 +115,11 @@ function OwnHand({ seat }: { seat: number }) {
       )}
     </>
   );
+}
+
+/** An ace that can still count 1 or 11 shows both totals, such as 7/17. */
+function formatTotal({ total, isSoft, isComplete }: HandValue): string {
+  return isSoft && !isComplete ? `${total - 10}/${total}` : `${total}`;
 }
 
 const DECK_HEIGHT = 0.154;

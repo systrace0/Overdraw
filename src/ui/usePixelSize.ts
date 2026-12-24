@@ -3,7 +3,8 @@ import { createDitherTile } from "../art/dither";
 
 /** The interface is planned for a screen of at least this many large pixels. */
 const MIN_WIDTH = 640;
-const MIN_HEIGHT = 360;
+/** A browser window on a 1366 x 768 laptop leaves about 650 pixels, which has to be enough for 2. */
+const MIN_HEIGHT = 320;
 
 /** Sets the size of a large pixel for the whole interface, always in whole screen pixels. */
 export function usePixelSize() {

@@ -235,6 +235,7 @@ The reference is an old saloon blackjack table, seen from behind the player's se
 - **Cash in the shop** is large and close to the offers.
 - **Actions and prompt, bottom right:** signs to click, and one short line above them that says what
   the player can do now. A card to swap can be clicked in the hand or next to the signs.
+- **Totals** stand next to the cards. An ace that can still count 1 or 11 shows both, such as 7/17.
 - **Table rule:** a red neon sign at the top.
 - **Main font:** a slanted, chunky pixel serif with a hard shadow, like the text of a 90s PC or
   console game. It needs a license that allows use on the web. If it is hard to read in small

@@ -98,8 +98,13 @@ ul {
 .plate:has(:focus-visible),
 .plate:has(:checked) {
   border-color: #ffa75c;
-  outline: none;
   background-color: #96291d;
+}
+
+.plate:focus-visible,
+.plate:has(:focus-visible) {
+  outline: var(--px) solid #f7e6c2;
+  outline-offset: var(--px);
 }
 
 .plate:active:not(:disabled) {

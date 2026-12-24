@@ -2,7 +2,7 @@ import { useFrame } from "@react-three/fiber";
 import { useRef } from "react";
 import type { Mesh, Texture } from "three";
 import type { Card } from "../engine/cards";
-import { CARD_SIZE, type Pose } from "./cardPoses";
+import { CARD_SIZE, HELD_SCALE, type Pose } from "./cardPoses";
 import { getBackTexture, getFaceTexture } from "./cardTextures";
 import { prefersReducedMotion } from "./reducedMotion";
 
@@ -13,12 +13,17 @@ const EDGE = "#cbb98f";
 /** Floating is so slow that more frames would look the same, but cost battery. */
 const FLOAT_FRAME_MS = 50;
 let floatTimer: ReturnType<typeof setTimeout> | undefined;
+let redraw: () => void;
+/** How far a marked card rises. */
+const LIFT = 0.06;
 
 /** All floating cards share one timer. */
 function invalidateLater(invalidate: () => void) {
+  // The canvas can be replaced while the timer runs, so the latest one counts.
+  redraw = invalidate;
   floatTimer ??= setTimeout(() => {
     floatTimer = undefined;
-    invalidate();
+    redraw();
   }, FLOAT_FRAME_MS);
 }
 
@@ -29,6 +34,7 @@ interface CardMeshProps {
   getPose(time: number): Pose;
   /** Moves the whole time, not only on its way. */
   isFloating?: boolean;
+  isMarked?: boolean;
   onPick?: (() => void) | undefined;
   /** Called when the pointer enters or leaves a card that can be picked. */
   onMark?: ((isMarked: boolean) => void) | undefined;
@@ -36,7 +42,7 @@ interface CardMeshProps {
 
 /** A card that slides from a deck to its place, and follows when that place changes. */
 export function CardMesh(props: CardMeshProps) {
-  const { card, from, getPose, isFloating = false, onPick, onMark } = props;
+  const { card, from, getPose, isFloating = false, isMarked = false, onPick, onMark } = props;
   const mesh = useRef<Mesh>(null);
   const hasStarted = useRef(false);
 
@@ -44,6 +50,7 @@ export function CardMesh(props: CardMeshProps) {
     if (!mesh.current) return;
     const isStill = prefersReducedMotion();
     const target = getPose(isStill ? 0 : clock.elapsedTime);
+    if (isMarked) target.position.y += LIFT;
     const { position, quaternion, scale } = mesh.current;
     if (!hasStarted.current) {
       position.copy(from.position);
@@ -85,6 +92,12 @@ export function CardMesh(props: CardMeshProps) {
       ))}
       <CardSide side={4} texture={getFaceTexture(card, isFloating ? "held" : "table")} />
       <CardSide side={5} texture={getBackTexture()} />
+      {isMarked && (
+        // Keeps the pointer on the card where its lower edge was before it rose.
+        <mesh position-y={-LIFT / HELD_SCALE} visible={false}>
+          <planeGeometry args={[CARD_SIZE.width, CARD_SIZE.height]} />
+        </mesh>
+      )}
     </mesh>
   );
 }

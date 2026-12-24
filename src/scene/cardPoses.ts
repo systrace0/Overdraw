@@ -14,7 +14,7 @@ export interface Pose {
 export const DEALER_DECK: readonly [number, number, number] = [1.15, 0, -0.32];
 const PILE_HEIGHT = 0.16;
 
-const HELD_SCALE = 0.52;
+export const HELD_SCALE = 0.52;
 /** Seen flat from the seat, a card needs more size to stay readable. */
 const DEALER_SCALE = 1.25;
 /** Farther apart, a large hand would reach behind the buttons. */

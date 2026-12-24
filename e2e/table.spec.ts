@@ -320,8 +320,8 @@ test("buys the second offer first, then the first one", async ({ page }) => {
   await expect(page.locator(".shop .cash")).toBeInViewport({ ratio: 1 });
 });
 
-/** The left one of two cards in the player's hand, as a share of the window. */
-const FIRST_HELD_CARD = { x: 0.455, y: 0.87 };
+/** The lower edge of the left one of two held cards, as a share of the window. */
+const FIRST_HELD_CARD = { x: 0.455, y: 0.955 };
 
 for (const place of ["with a button", "in the hand"]) {
   test(`swaps the card chosen ${place}`, async ({ page }) => {
@@ -338,7 +338,15 @@ for (const place of ["with a button", "in the hand"]) {
     if (place === "in the hand") {
       await expect(button).toBeVisible();
       const { width, height } = page.viewportSize() ?? { width: 0, height: 0 };
-      await page.mouse.click(width * FIRST_HELD_CARD.x, height * FIRST_HELD_CARD.y);
+      const position = [width * FIRST_HELD_CARD.x, height * FIRST_HELD_CARD.y] as const;
+      // The scene loads later than the buttons, so try until it reacts.
+      await expect(async () => {
+        await page.mouse.move(...position);
+        // The card rises below the pointer and still has to be under it.
+        await page.waitForTimeout(300);
+        await page.mouse.click(...position);
+        await expect(button).toHaveCount(0, { timeout: 500 });
+      }).toPass();
     } else {
       await button.click();
     }
@@ -346,6 +354,21 @@ for (const place of ["with a button", "in the hand"]) {
     await expectTable(page, state);
   });
 }
+
+test("a swap works with the keyboard and keeps the focus", async ({ page }) => {
+  await page.goto("/?seed=swap-1");
+  await page.getByRole("button", { name: "Deal" }).click();
+  const swap = page.getByRole("button", { name: "Swap (2)" });
+  const firstCard = page.getByRole("button", { name: /tauschen$/ }).first();
+  await swap.press("Enter");
+  await expect(firstCard).toBeFocused();
+  await page.getByRole("button", { name: "Abbrechen" }).press("Enter");
+  await expect(swap).toBeFocused();
+  await swap.press("Enter");
+  await firstCard.press("Enter");
+  await expect(page.getByText("Übrige Swaps: 1")).toBeVisible();
+  await expect(page.getByRole("button", { name: "Hit", exact: true })).toBeFocused();
+});
 
 test("a double click on Deal does not press the button that follows", async ({ page }) => {
   const state = advance(createInitialState("swap-1"), { type: "deal" });
@@ -502,17 +525,18 @@ test.describe("with animations", () => {
     const joker = page.getByRole("listitem").filter({ hasText: "Lucky Seven" });
     // The description contains the same words, so match the whole text.
     const effect = joker.getByText("+3 Mult", { exact: true });
-    const press = async (name: string) => {
+    // Software rendering is slow, so let no more time pass than the events need.
+    const press = async (name: string, eventCount: number) => {
       await page.getByRole("button", { name }).click();
-      await page.clock.runFor(7 * EVENT_PAUSE_MS);
+      await page.clock.runFor(eventCount * EVENT_PAUSE_MS);
     };
 
     await openPaused(page, seed);
-    await press("Deal");
-    await press("Zum Shop");
-    await press("Lucky Seven für 5 Euronen kaufen");
-    await press("Weiter zu Tisch 2");
-    await press("Deal");
+    await press("Deal", 7);
+    await press("Zum Shop", 1);
+    await press("Lucky Seven für 5 Euronen kaufen", 1);
+    await press("Weiter zu Tisch 2", 1);
+    await press("Deal", 4);
     await expectTable(page, dealt);
     await expect(dealer.getByText("Dealer: ?", { exact: true })).toBeVisible();
     const html = await dealer.innerHTML();

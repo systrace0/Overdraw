@@ -33,7 +33,7 @@ types of the engine.
 ## Interface as pictures
 
 Visible words and objects of the interface are small canvas pictures that are scaled up without
-smoothing. The real text is always next to them in the DOM, hidden from view, so that screen readers
+smoothing. The DOM also describes them in real text, hidden from view, so that screen readers
 and tests can use it. The cards of the 3D scene are described the same way.
 
 ## Engine rules
