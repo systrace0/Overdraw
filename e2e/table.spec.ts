@@ -2,7 +2,7 @@ import { expect, test, type Locator, type Page } from "@playwright/test";
 import { applyAction, type Action } from "../src/engine/actions";
 import { createPlayerStartingCards, type Card } from "../src/engine/cards";
 import { evaluateHand } from "../src/engine/hand";
-import { createInitialState, type GameState } from "../src/engine/state";
+import { createInitialState, getVisibleDealerCards, type GameState } from "../src/engine/state";
 
 function advance(state: GameState, action: Action): GameState {
   const result = applyAction(state, action);
@@ -18,17 +18,33 @@ async function expectTable(page: Page, state: GameState) {
   await expect(
     page.getByText(`Hands left: ${state.handsLeft} · Swaps left: ${state.swapsLeft}`),
   ).toBeVisible();
-  await expectCards(page, "Your hand", state.hand?.playerCards ?? []);
-  if (state.hand?.outcome) await expectCards(page, "Dealer hand", state.hand.dealerCards);
+  if (!state.hand) return;
+  const { playerCards, dealerCards } = state.hand;
+  const faceUp = getVisibleDealerCards(state.hand);
+  const hiddenCount = dealerCards.length - faceUp.length;
+  await expectCards(page, "Your hand", playerCards);
+  await expectCards(page, "Dealer hand", faceUp, hiddenCount);
+  await expectTotal(page, "You", playerCards, "");
+  await expectTotal(page, "Dealer", faceUp, hiddenCount > 0 ? " + ?" : "");
+}
+
+async function expectTotal(page: Page, name: string, cards: readonly Card[], ending: string) {
+  const { total, isSoft } = evaluateHand(cards);
+  const soft = isSoft && total < 21 ? " (soft)" : "";
+  await expect(page.getByText(`${name}: ${total}${soft}${ending}`, { exact: true })).toBeVisible();
 }
 
 async function expectCash(page: Page, { cash }: GameState) {
   await expect(page.getByTestId("cash")).toHaveText(`Cash: $${cash}`);
 }
 
-async function expectCards(page: Page, hand: string, cards: readonly Card[]) {
+/** Expects the given cards, followed by a number of face-down cards. */
+async function expectCards(page: Page, hand: string, cards: readonly Card[], hiddenCount = 0) {
   const images = page.getByRole("group", { name: hand }).getByRole("img");
-  await expect(images).toHaveCount(cards.length);
+  await expect(images).toHaveCount(cards.length + hiddenCount);
+  for (let i = 0; i < hiddenCount; i++) {
+    await expect(images.nth(cards.length + i)).toHaveAccessibleName("Face-down card");
+  }
   for (const [i, { rank, suit }] of cards.entries()) {
     await expect(images.nth(i)).toHaveAccessibleName(`${rank} of ${suit}`);
   }
@@ -210,6 +226,20 @@ test("keyboard focus moves on to the next button", async ({ page }) => {
   await page.getByRole("button", { name: "Stand" }).focus();
   await page.keyboard.press("Enter");
   await expect(page.getByRole("button", { name: "Deal" })).toBeFocused();
+});
+
+test("holding Enter presses a button only once", async ({ page }) => {
+  const state = advance(createInitialState("swap-1"), { type: "deal" });
+  await openPaused(page, "swap-1");
+  await page.getByRole("button", { name: "Deal" }).focus();
+  // Without an "up" in between, every further "down" counts as a key repeat.
+  await page.keyboard.down("Enter");
+  await page.clock.runFor(1000);
+  await expect(page.getByRole("button", { name: "Hit" })).toBeFocused();
+  await page.keyboard.down("Enter");
+  await page.clock.runFor(1000);
+  await expectTable(page, state);
+  await page.keyboard.up("Enter");
 });
 
 test("keyboard focus moves through the shop to the next table", async ({ page }) => {

@@ -22,7 +22,15 @@ export function GameScreen() {
         </p>
       </header>
 
-      <div ref={playArea}>{isInShop ? <Shop /> : <TableScreen />}</div>
+      {/* Focus moves on to the next button, so a held Enter key would play the game by itself. */}
+      <div
+        ref={playArea}
+        onKeyDown={(event) => {
+          if (event.repeat && event.key === "Enter") event.preventDefault();
+        }}
+      >
+        {isInShop ? <Shop /> : <TableScreen />}
+      </div>
 
       <aside className="players">
         <div className="player">
